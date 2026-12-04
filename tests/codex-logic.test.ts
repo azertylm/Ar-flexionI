@@ -8,9 +8,9 @@ const htmlPath = path.resolve(process.cwd(), 'index.html');
 const htmlContent = fs.readFileSync(htmlPath, 'utf8');
 
 function loadEngineFromIndexHtml() {
-  const scriptMatch = htmlContent.match(/<script>([\s\S]*?)<\/script>/);
-  assert.ok(scriptMatch, 'Expected inline <script> block inside index.html');
-  const scriptCode = scriptMatch[1];
+  const blocks = [...htmlContent.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length);
+  assert.ok(blocks.length > 0, 'Expected inline <script> block inside index.html');
+  const scriptCode = blocks[0];
 
   const storage = new Map<string, string>();
   const noop = () => {};
@@ -51,6 +51,8 @@ function loadEngineFromIndexHtml() {
       removeItem: (k: string) => storage.delete(k)
     },
     navigator: {},
+    addEventListener: noop,
+    MutationObserver: class { observe() {} disconnect() {} },
     URL: { createObjectURL: () => 'blob:test', revokeObjectURL: noop },
     Blob,
     AbortController,
@@ -72,9 +74,13 @@ test('mandatory Alphabette hooks and subscription policy invariants exist in ind
   assert.ok(htmlContent.includes('ALPHABETTE_HOOK: TTS_URL'));
   assert.ok(htmlContent.includes('ALPHABETTE_HOOK: RIB_DON'));
   assert.ok(htmlContent.includes('ALPHABETTE_HOOK: STRIPE_CHECKOUT'));
-  assert.ok(htmlContent.includes('7 mai 2027'));
-  assert.ok(htmlContent.includes('15 € TTC / an'));
+  // La Double Barre, la modale Abonnement (15 € TTC/an, gratuit jusqu'au 7 mai 2027) et le Don sont fournis par la barre officielle.
+  assert.match(htmlContent, /<script src="https:\/\/alphabette\.fr\/assets\/alphabette-barre\.js"[^>]*data-cle="a-reflexion-i"/);
+  assert.equal(htmlContent.includes('id="modal-subscription"'), false, 'No hard-coded subscription modal');
+  assert.equal(htmlContent.includes('id="btn-subscription"'), false, 'No hard-coded subscription button');
   assert.equal(/40\s*€/.test(htmlContent), false, 'Must NEVER mention the discontinued 40 € / year pack');
+  assert.equal(/bouquet/i.test(htmlContent), false, 'No multi-app bundle');
+  assert.equal(/speechSynthesis/.test(htmlContent), false, 'Voice goes through the single alphabetteAudio player');
 });
 
 test('pure engine functions: escaping, consensus scoring, quadrants, and Explorer codes', () => {
