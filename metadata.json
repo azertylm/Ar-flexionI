@@ -1,0 +1,6 @@
+{
+  "name": "A réflexion I — Conseil Stratégique Multi-IA",
+  "description": "Atelier de décision stratégique multi-IA de l'écosystème Alphabette : confrontez librement plusieurs IA autour de la table ronde d'Octet pour structurer, chiffrer et sécuriser vos projets.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
