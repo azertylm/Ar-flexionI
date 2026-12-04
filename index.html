@@ -111,499 +111,8 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* =========================================================================
-       2. DOUBLE BARRE ALPHABETTE FIXE (DIMENSIONS STRICTEMENT EN PX FIXES)
-       ========================================================================= */
-    .ab-header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      width: 100%;
-      font-family: var(--font-sans);
-    }
-
-    /* Barre supérieure Écosystème */
-    .ab-topbar {
-      background: #182334;
-      color: #ffffff;
-      height: 46px;
-      padding: 0 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      flex-wrap: nowrap;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    html.dark .ab-topbar {
-      background: #0b1220;
-    }
-
-    @media (min-width: 640px) {
-      .ab-topbar {
-        height: 50px;
-        padding: 0 16px;
-        gap: 10px;
-      }
-    }
-
-    .ab-topbar-left,
-    .ab-topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: nowrap;
-      min-width: 0;
-    }
-
-    @media (min-width: 640px) {
-      .ab-topbar-left,
-      .ab-topbar-right {
-        gap: 8px;
-      }
-    }
-
-    .ab-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      color: #ffffff;
-      min-height: 44px;
-      padding: 0 2px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .ab-brand-logo {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: #3355d1;
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      line-height: 1;
-      flex-shrink: 0;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
-    }
-
-    @media (min-width: 640px) {
-      .ab-brand-logo {
-        width: 28px;
-        height: 28px;
-        font-size: 17px;
-      }
-    }
-
-    .ab-brand-name {
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: -0.02em;
-      text-transform: lowercase;
-    }
-
-    @media (min-width: 640px) {
-      .ab-brand-name {
-        font-size: 17px;
-      }
-    }
-
-    .ab-eu-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 32px;
-      min-width: 32px;
-      padding: 0 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.11);
-      color: #e2e8f0;
-      text-decoration: none;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background 150ms ease;
-    }
-
-    .ab-eu-link:hover {
-      background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-    }
-
-    .ab-eu-full { display: none; }
-    .ab-eu-short { display: inline; }
-
-    @media (min-width: 480px) {
-      .ab-eu-full { display: inline; }
-      .ab-eu-short { display: none; }
-      .ab-eu-link {
-        height: 34px;
-        padding: 0 11px;
-        font-size: 12px;
-      }
-    }
-
-    .ab-top-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 34px;
-      min-width: 34px;
-      padding: 0 6px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background 150ms ease, transform 120ms ease;
-    }
-
-    .ab-top-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
-    }
-
-    .ab-top-btn:active {
-      transform: scale(0.97);
-    }
-
-    .ab-apps-label {
-      display: none;
-    }
-
-    @media (min-width: 680px) {
-      .ab-apps-label {
-        display: inline;
-      }
-      .ab-top-btn {
-        height: 36px;
-        padding: 0 10px;
-      }
-    }
-
-    .ab-new-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 5px;
-      border-radius: 4px;
-      background: linear-gradient(135deg, #bae6fd, #38bdf8);
-      color: #0f172a;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      line-height: 1.1;
-    }
-
-    .ab-sub-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      height: 34px;
-      padding: 0 8px;
-      border-radius: 999px;
-      background: #0f172a;
-      border: 1.5px solid #f59e0b;
-      color: #fbbf24;
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background 150ms ease, transform 120ms ease;
-    }
-
-    .ab-sub-btn:hover {
-      background: #1e293b;
-    }
-
-    @media (min-width: 640px) {
-      .ab-sub-btn {
-        height: 36px;
-        padding: 0 13px;
-        font-size: 13px;
-        gap: 6px;
-      }
-    }
-
-    /* Barre secondaire Application */
-    .ab-appbar {
-      background: var(--bg-card-alt);
-      border-bottom: 1.5px solid var(--border);
-      height: 54px;
-      padding: 0 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      flex-wrap: nowrap;
-    }
-
-    @media (min-width: 640px) {
-      .ab-appbar {
-        height: 58px;
-        padding: 0 16px;
-        gap: 12px;
-      }
-    }
-
-    .ab-app-left {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    @media (min-width: 640px) {
-      .ab-app-left {
-        gap: 8px;
-      }
-    }
-
-    .ab-app-title-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: transparent;
-      border: 0;
-      padding: 0 2px;
-      min-height: 44px;
-      cursor: pointer;
-      color: var(--ink);
-      text-align: left;
-      min-width: 0;
-    }
-
-    .ab-app-compass {
-      width: 22px;
-      height: 22px;
-      color: var(--accent);
-      flex-shrink: 0;
-      display: none;
-    }
-
-    @media (min-width: 400px) {
-      .ab-app-compass {
-        display: inline-block;
-      }
-    }
-
-    .ab-app-titles {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .ab-app-name {
-      font-family: var(--font-serif);
-      font-weight: 700;
-      font-size: 16px;
-      line-height: 1.1;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    @media (min-width: 640px) {
-      .ab-app-name {
-        font-size: 22px;
-      }
-    }
-
-    .ab-app-sub {
-      font-size: 8.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-      color: var(--ink-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    @media (min-width: 640px) {
-      .ab-app-sub {
-        font-size: 10.5px;
-        letter-spacing: 0.05em;
-      }
-    }
-
-    .ab-help-btn {
-      width: 30px;
-      height: 44px;
-      min-height: 44px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--ink);
-      font-weight: 700;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 150ms ease;
-    }
-
-    @media (min-width: 440px) {
-      .ab-help-btn {
-        width: 44px;
-      }
-    }
-
-    .ab-help-btn:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-
-    .ab-app-right {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-      position: relative;
-    }
-
-    @media (min-width: 640px) {
-      .ab-app-right {
-        gap: 7px;
-      }
-    }
-
-    .ab-action-btn {
-      min-width: 36px;
-      height: 44px;
-      padding: 0 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 150ms ease, transform 120ms ease, box-shadow 150ms ease;
-    }
-
-    @media (min-width: 420px) {
-      .ab-action-btn {
-        min-width: 44px;
-        padding: 0 8px;
-      }
-    }
-
-    .ab-action-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .ab-action-btn:active {
-      transform: scale(0.96);
-    }
-
-    .ab-btn-don {
-      background: #db2777;
-      border-color: #be185d;
-      color: #ffffff;
-    }
-
-    .ab-btn-don:hover {
-      background: #be185d;
-      border-color: #9d174d;
-    }
-
-    .ab-btn-big {
-      background: #4338ca;
-      border-color: #3730a3;
-      color: #ffffff;
-      padding: 0 7px;
-      font-size: 12px;
-    }
-
-    @media (min-width: 440px) {
-      .ab-btn-big {
-        padding: 0 11px;
-        font-size: 13.5px;
-      }
-    }
-
-    .ab-btn-big[aria-pressed="true"] {
-      background: #312e81;
-      box-shadow: 0 0 0 2px #a5b4fc;
-    }
-
-    .ab-btn-audio.is-speaking {
-      background: #047857;
-      border-color: #065f46;
-      color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35);
-    }
-
-    /* Dropdown Plus d'options (...) */
-    .ab-more-menu {
-      position: absolute;
-      top: 50px;
-      right: 0;
-      width: 264px;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
-      padding: 6px;
-      z-index: 1200;
-      display: none;
-    }
-
-    .ab-more-menu.open {
-      display: block;
-    }
-
-    .ab-menu-item {
-      width: 100%;
-      min-height: 44px;
-      padding: 8px 12px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .ab-menu-item:hover {
-      background: var(--bg-card-alt);
-    }
+    /* 2. La Double Barre est fournie par le script officiel alphabette-barre.js (plus de CSS codé en dur ici).
+       Le thème, la taille BIG et le mode simple viennent de la barre : data-ab-theme, zoom, data-ab-simple. */
 
     /* =========================================================================
        3. CONTENEUR PRINCIPAL & ÉCHELLE BIG ISOLÉE
@@ -1535,107 +1044,10 @@
 </head>
 <body>
   <!-- ALPHABETTE_HOOK: DOUBLE_BARRE_START -->
-  <header class="ab-header no-print" role="banner">
-    <!-- 1. Barre supérieure Écosystème -->
-    <div class="ab-topbar">
-      <div class="ab-topbar-left">
-        <a class="ab-brand" href="https://alphabette.fr" target="_blank" rel="noopener noreferrer" aria-label="Accueil Alphabette">
-          <span class="ab-brand-logo" aria-hidden="true">a</span>
-          <span class="ab-brand-name">alphabette</span>
-        </a>
-        <a class="ab-eu-link" href="https://alphabette.eu" target="_blank" rel="noopener noreferrer" aria-label="Laboratoire alphabette.eu">
-          <span class="ab-eu-short">.eu</span>
-          <span class="ab-eu-full">alphabette.eu</span>
-        </a>
-      </div>
-
-      <div class="ab-topbar-right">
-        <button type="button" class="ab-top-btn" id="btn-all-apps" aria-label="Toutes les applis de la suite Alphabette">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-          </svg>
-          <span class="ab-apps-label">Toutes les applis</span>
-        </button>
-
-        <button type="button" class="ab-top-btn" id="btn-new-apps" aria-label="Nouveautés Alphabette">
-          <span class="ab-new-badge">NEW</span>
-        </button>
-
-        <button type="button" class="ab-sub-btn" id="btn-subscription" aria-label="Abonnement et statut du compte">
-          <span aria-hidden="true">👑</span>
-          <span>Abonnement</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- 2. Barre secondaire Application -->
-    <div class="ab-appbar">
-      <div class="ab-app-left">
-        <button type="button" class="ab-app-title-btn" id="btn-scroll-top" aria-label="Revenir en haut de A réflexion I">
-          <svg class="ab-app-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"></circle>
-            <circle cx="12" cy="12" r="2.2"></circle>
-            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M15.6 8.4l-2.4 5.2-5.2 2.4 2.4-5.2 5.2-2.4z"></path>
-          </svg>
-          <span class="ab-app-titles">
-            <span class="ab-app-name">A réflexion I <span id="pin-star-indicator" hidden aria-label="Application épinglée">⭐</span></span>
-            <span class="ab-app-sub">Conseil Multi-IA</span>
-          </span>
-        </button>
-        <button type="button" class="ab-help-btn" id="btn-about" aria-label="À propos de A réflexion I et différence avec IA Débat">?</button>
-      </div>
-
-      <div class="ab-app-right">
-        <button type="button" class="ab-action-btn ab-btn-don" id="btn-donate" aria-label="Soutenir le créateur par un don">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
-        </button>
-
-        <button type="button" class="ab-action-btn ab-btn-big" id="btn-big-mode" aria-pressed="false" aria-label="Activer ou désactiver le mode grand texte BIG">
-          <span>BIG</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-            <line x1="12" y1="20" x2="12" y2="10"></line>
-            <line x1="18" y1="20" x2="18" y2="5"></line>
-          </svg>
-        </button>
-
-        <button type="button" class="ab-action-btn" id="btn-theme-toggle" aria-label="Basculer entre le mode jour et le mode nuit">
-          <span id="theme-icon" aria-hidden="true" style="display:inline-flex;align-items:center;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-          </span>
-        </button>
-
-        <button type="button" class="ab-action-btn ab-btn-audio" id="btn-master-audio" aria-label="Couper la lecture vocale en cours ou lire la synthèse">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-        </button>
-
-        <button type="button" class="ab-action-btn" id="btn-more-options" aria-haspopup="menu" aria-expanded="false" aria-controls="more-options-menu" aria-label="Plus d'options">
-          <span aria-hidden="true">···</span>
-        </button>
-
-        <div id="more-options-menu" class="ab-more-menu" role="menu" aria-label="Menu d'options de l'application">
-          <button type="button" class="ab-menu-item" role="menuitem" id="menu-pin"><span>⭐ Épingler cette appli</span><span id="menu-pin-state"></span></button>
-          <button type="button" class="ab-menu-item" role="menuitem" id="menu-account"><span>👤 Mon inscription</span><span id="menu-account-badge"></span></button>
-          <button type="button" class="ab-menu-item" role="menuitem" id="menu-simple"><span>🧘 Mode simple</span><span id="menu-simple-state"></span></button>
-          <button type="button" class="ab-menu-item" role="menuitem" id="menu-install"><span>📱 Installer sur mon téléphone</span></button>
-          <button type="button" class="ab-menu-item" role="menuitem" id="menu-feedback"><span>💬 Donner mon avis</span></button>
-          <button type="button" class="ab-menu-item" role="menuitem" id="menu-print"><span>🖨️ Imprimer</span></button>
-          <button type="button" class="ab-menu-item" role="menuitem" id="menu-lang"><span>🌐 Langue</span><strong>FR</strong></button>
-        </div>
-      </div>
-    </div>
-  </header>
+  <script>window.ALPHABETTE_TTS_URL = "/api/tts.php";</script>
+  <script src="https://alphabette.fr/assets/alphabette-barre.js" data-cle="a-reflexion-i" data-nom="A réflexion I" data-sous-titre="Conseil multi-IA" data-accent="#8a5a2b"></script>
+  <script id="ab-audio-js" src="https://alphabette.fr/assets/alphabette-audio.js" defer></script>
   <!-- ALPHABETTE_HOOK: DOUBLE_BARRE_END -->
-
   <main class="codex-workspace" id="main-content">
     <!-- En-tête éditorial Codex -->
     <section class="codex-card" aria-labelledby="hero-title">
@@ -1647,6 +1059,7 @@
           </p>
         </div>
         <div class="btn-row no-print" style="max-width:100%;">
+          <button type="button" class="btn" id="btn-about" aria-label="À propos d'A réflexion I et différence avec IA Débat"><span>ℹ️ À propos</span></button>
           <button type="button" class="btn" id="btn-open-keys"><span>🔑 Connexion des IA <span id="keys-status-summary" class="tabular"></span></span></button>
           <button type="button" class="btn" id="btn-open-history"><span>📜 Carnet de décisions (<span id="history-count" class="tabular">0</span>)</span></button>
         </div>
@@ -2020,102 +1433,6 @@
        MODALES ÉCOSYSTÈME ALPHABETTE & OUTILS APPLICATION
        ========================================================================= -->
 
-  <!-- Modale Toutes les applis -->
-  <div id="modal-all-apps" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-all-apps">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h2 id="title-all-apps" class="modal-title">Toutes les applis Alphabette</h2>
-        <button type="button" class="modal-close" data-close-modal="modal-all-apps" aria-label="Fermer la fenêtre Toutes les applis">✕</button>
-      </div>
-      <p class="codex-muted" style="margin-top:0;">Cliquez sur l'étoile à droite pour mémoriser vos applications favorites sur cet appareil.</p>
-      <div id="all-apps-list"></div>
-      <div class="btn-row" style="justify-content:flex-end; margin-top:16px;">
-        <button type="button" class="btn" data-close-modal="modal-all-apps">Fermer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale Nouveautés (NEW) -->
-  <div id="modal-new-apps" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-new-apps">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h2 id="title-new-apps" class="modal-title">Nouveautés Alphabette</h2>
-        <button type="button" class="modal-close" data-close-modal="modal-new-apps" aria-label="Fermer la fenêtre Nouveautés">✕</button>
-      </div>
-      <div id="new-apps-list"></div>
-      <div class="btn-row" style="justify-content:flex-end; margin-top:16px;">
-        <button type="button" class="btn" data-close-modal="modal-new-apps">Fermer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale Abonnement (15 € TTC/an au 7 mai 2027, sans renouvellement automatique) -->
-  <div id="modal-subscription" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-subscription">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h2 id="title-subscription" class="modal-title">👑 Abonnement — A réflexion I</h2>
-        <button type="button" class="modal-close" data-close-modal="modal-subscription" aria-label="Fermer la fenêtre Abonnement">✕</button>
-      </div>
-
-      <div id="account-status-banner" class="status-box ok" style="margin-bottom:14px;">
-        <strong>Statut actuel : Accès libre découverte</strong>
-        <p style="margin:6px 0 0;">Vous profitez gratuitement de l'intégralité d'A réflexion I jusqu'au 7 mai 2027.</p>
-      </div>
-
-      <div class="codex-card-alt" style="margin-bottom:14px;">
-        <ul class="status-list" style="margin-top:0;">
-          <li><strong>Gratuit jusqu'au 7 mai 2027.</strong></li>
-          <li>À partir du 7 mai 2027 : <strong>15 € TTC / an</strong> pour cette application (paiement sécurisé Stripe, <strong>sans renouvellement automatique</strong>).</li>
-          <li>Toutes les futures mises à jour (V2, V3…) de cette application sont offertes aux abonnés.</li>
-          <li><strong>Zéro publicité, zéro revente de données personnelles.</strong></li>
-        </ul>
-        <!-- ALPHABETTE_HOOK: STRIPE_CHECKOUT -->
-        <div style="margin-top:12px;">
-          <button type="button" class="btn btn-primary" id="btn-stripe-hook" style="width:100%;">Ouverture du paiement sécurisé Stripe le 7 mai 2027</button>
-        </div>
-      </div>
-
-      <details class="codex-details" id="invite-code-details">
-        <summary>J'ai un code d'invitation ou un code Explorateur d'Octet</summary>
-        <div style="display:grid; gap:10px; margin-top:10px;">
-          <label class="field-label" for="invite-code-input">Saisissez votre code (ex. OCTET-XXXX-2027)</label>
-          <input type="text" id="invite-code-input" class="input" placeholder="OCTET-XXXX-2027" autocomplete="off" />
-          <div class="btn-row">
-            <button type="button" class="btn btn-ok" id="btn-apply-invite-code">Valider mon code</button>
-            <button type="button" class="btn btn-sm" id="btn-clear-invite-code" hidden>Retirer le code</button>
-          </div>
-          <div id="invite-code-msg" aria-live="polite" style="font-weight:600;"></div>
-        </div>
-      </details>
-
-      <div class="btn-row" style="justify-content:flex-end; margin-top:16px;">
-        <button type="button" class="btn" data-close-modal="modal-subscription">Fermer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale Don -->
-  <div id="modal-donate" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-donate">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h2 id="title-donate" class="modal-title">Soutenir le créateur d'Alphabette</h2>
-        <button type="button" class="modal-close" data-close-modal="modal-donate" aria-label="Fermer la fenêtre Don">✕</button>
-      </div>
-      <p>Alphabette est conçu de manière indépendante, sans publicité ni revente de données. Si <strong>A réflexion I</strong> vous aide à concrétiser un projet, vous pouvez soutenir librement son développement par virement bancaire.</p>
-      <div class="codex-card-alt" style="margin:12px 0;">
-        <!-- ALPHABETTE_HOOK: RIB_DON -->
-        <p style="margin:0 0 8px;"><strong>Coordonnées bancaires officielles (RIB / IBAN)</strong></p>
-        <p class="codex-muted" style="margin:0 0 8px;">Titulaire : Projet indépendant Alphabette</p>
-        <p style="font-family:var(--font-mono); font-size:14px; margin:0 0 8px; padding:8px; background:var(--bg-card); border:1px solid var(--border); border-radius:6px;" id="rib-iban-display">IBAN officiel à publier via ALPHABETTE_HOOK: RIB_DON</p>
-        <p class="codex-muted" style="margin:0;">Retrouvez également les informations officielles et l'actualité du projet sur <a href="https://alphabette.fr" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:700;">https://alphabette.fr</a>.</p>
-      </div>
-      <div class="btn-row" style="justify-content:flex-end;">
-        <a class="btn btn-primary" href="https://alphabette.fr" target="_blank" rel="noopener noreferrer">Visiter alphabette.fr</a>
-        <button type="button" class="btn" data-close-modal="modal-donate">Fermer</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modale ? À propos -->
   <div id="modal-about" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-about">
     <div class="modal-dialog">
@@ -2255,7 +1572,7 @@
       <div id="secret-code-display" style="font-family:var(--font-mono); font-size:22px; font-weight:800; letter-spacing:0.08em; padding:12px; background:var(--bg-card-alt); border:2px dashed var(--accent); border-radius:8px; margin-bottom:14px;"></div>
       <div class="btn-row" style="justify-content:center;">
         <button type="button" class="btn" id="btn-copy-secret-code">📋 Copier le code</button>
-        <button type="button" class="btn btn-primary" id="btn-activate-secret-code">Activer sur mon compte</button>
+        <a class="btn btn-primary" id="btn-activate-secret-code" href="https://alphabette.fr/inscription/" target="_blank" rel="noopener noreferrer">Utiliser mon code (inscription Alphabette)</a>
       </div>
     </div>
   </div>
@@ -2339,11 +1656,9 @@
         // ALPHABETTE_HOOK: AI_PROXY_URL
         AI_PROXY_URL: "/api/ai-proxy.php",
         // ALPHABETTE_HOOK: TTS_URL
-        TTS_URL: "/api/tts.php",
-        // ALPHABETTE_HOOK: STRIPE_CHECKOUT
-        STRIPE_CHECKOUT_URL: "",
-        // ALPHABETTE_HOOK: RIB_DON
-        RIB_DON_IBAN: "FR76 XXXX XXXX XXXX XXXX XXXX XXX (à renseigner sur alphabette.fr)"
+        TTS_URL: "/api/tts.php", // voix Gemini « Kore » (clé côté serveur) ; lecteur officiel alphabetteAudio
+        // ALPHABETTE_HOOK: STRIPE_CHECKOUT — fourni par la barre officielle (data/boutique.json du hub, inactif jusqu'au 7 mai 2027)
+        // ALPHABETTE_HOOK: RIB_DON — modale Don officielle de la barre (RIB du hub)
       };
 
       const STORAGE_KEYS = {
@@ -2354,15 +1669,6 @@
         FAVS: "ab_suite_favorites_v1",
         EXPLORER: "ab_areflexion_explorer_v1"
       };
-
-      const ALPHABETTE_APPS = [
-        { id: "areflexion", name: "A réflexion I", desc: "Conseil stratégique multi-IA autour d'Octet", url: "#", isNew: true },
-        { id: "iadebat", name: "IA Débat", desc: "Arène de joute d'idées et de société entre IA", url: "https://alphabette.fr", isNew: false },
-        { id: "infoperso", name: "Info Perso", desc: "Vos informations essentielles à portée de main", url: "https://alphabette.fr", isNew: false },
-        { id: "atelierlettres", name: "Atelier Lettres", desc: "Courriers administratifs et démarches claires", url: "https://alphabette.fr", isNew: true },
-        { id: "budgetzen", name: "Budget Clair", desc: "Suivi simple de trésorerie personnelle ou associative", url: "https://alphabette.fr", isNew: true },
-        { id: "laboratoire", name: "Laboratoire .eu", desc: "Prototypes et explorations de la suite Alphabette", url: "https://alphabette.eu", isNew: false }
-      ];
 
       const AI_CATALOG = [
         { id: "mistral", name: "Mistral", color: "#ea580c", openRouterModel: "mistralai/mistral-large-latest", openRouterFree: "mistralai/mistral-small-3.1-24b-instruct:free", directProvider: "mistral", directModel: "mistral-large-latest" },
@@ -3665,149 +2971,41 @@
       /* =====================================================================
          5. AUDIO & DICTATION (VOIX KORE + REPLI NATIF + RECONNAISSANCE VOCALE)
          ===================================================================== */
-      const audioCtrl = {
-        activeBtn: null,
-        htmlAudio: null,
-        isSpeaking: false,
-        requestId: 0
-      };
-
-      function setMasterAudioIndicator(active) {
-        const btn = document.getElementById("btn-master-audio");
-        if (btn) {
-          btn.classList.toggle("is-speaking", !!active);
-          btn.setAttribute("aria-label", active ? "Arrêter immédiatement la lecture vocale en cours" : "Lire la synthèse à haute voix");
-        }
-      }
-
+      /* ALPHABETTE_HOOK: AUDIO_TTS — lecteur officiel unique alphabetteAudio (voix Gemini « Kore » via /api/tts.php,
+         repli propre sur la voix fr-FR de l'appareil). 3 états : 🔊 Écouter -> ⏳ Préparation... -> ⏹️ Arrêter.
+         Le haut-parleur de la barre officielle arrête toute lecture en cours. */
+      let audioSeq = 0;
       function stopAllAudio() {
-        audioCtrl.requestId++;
-        if (audioCtrl.htmlAudio) {
-          try {
-            audioCtrl.htmlAudio.pause();
-            audioCtrl.htmlAudio.src = "";
-          } catch (e) {}
-          audioCtrl.htmlAudio = null;
-        }
-        if (typeof window.speechSynthesis !== "undefined") {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
-        if (audioCtrl.activeBtn) {
-          audioCtrl.activeBtn.textContent = "🔊 Écouter";
-          audioCtrl.activeBtn.dataset.audioState = "idle";
-          audioCtrl.activeBtn = null;
-        }
-        audioCtrl.isSpeaking = false;
-        setMasterAudioIndicator(false);
+        if (window.alphabetteAudio) { try { window.alphabetteAudio.stop(); } catch (e) {} }
       }
-
-      function pickFrenchVoice() {
-        if (typeof window.speechSynthesis === "undefined") return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        return voices.find(v => /fr-FR/i.test(v.lang) && /Google|Amelie|Thomas|Denise|Julie|Natural/i.test(v.name)) ||
-          voices.find(v => /^fr/i.test(v.lang)) ||
-          null;
+      function syncAudioButtons() {
+        const st = window.alphabetteAudio ? window.alphabetteAudio.lireEtat() : { etat: "repos", proprietaire: null };
+        document.querySelectorAll(".audio-btn").forEach(b => {
+          const mine = st.etat !== "repos" && b.dataset.audioId && b.dataset.audioId === st.proprietaire;
+          b.dataset.audioState = mine ? (st.etat === "preparation" ? "loading" : "playing") : "idle";
+          b.textContent = mine ? (st.etat === "preparation" ? "⏳ Préparation..." : "⏹️ Arrêter") : "🔊 Écouter";
+        });
       }
+      window.addEventListener("alphabette:audio", syncAudioButtons);
 
-      /* ALPHABETTE_HOOK: AUDIO_TTS — 3 états stricts : 🔊 Écouter -> ⏳ Préparation... -> ⏹️ Arrêter */
-      async function toggleAudioPlayback(btnEl, textToSpeak) {
+      function toggleAudioPlayback(btnEl, textToSpeak) {
         if (!textToSpeak || !textToSpeak.trim()) {
           showToast("Aucun texte à lire pour le moment.");
           return;
         }
-        if (audioCtrl.activeBtn === btnEl && (btnEl.dataset.audioState === "playing" || btnEl.dataset.audioState === "loading")) {
-          stopAllAudio();
+        const audio = window.alphabetteAudio;
+        if (!audio) {
+          showToast("La voix Alphabette se prépare, réessayez dans un instant.");
           return;
         }
-
-        stopAllAudio();
-        const myReq = ++audioCtrl.requestId;
-        audioCtrl.activeBtn = btnEl;
+        let id = "ar-lecture-principale";
         if (btnEl) {
-          btnEl.dataset.audioState = "loading";
-          btnEl.textContent = "⏳ Préparation...";
+          if (!btnEl.dataset.audioId) btnEl.dataset.audioId = "ar-" + (++audioSeq);
+          id = btnEl.dataset.audioId;
         }
-
-        const cleanSpeech = stripMarkdownForCleanText(textToSpeak).slice(0, 3600);
-
-        // 1. Tentative rapide sur /api/tts.php (voix Google Gemini Kore, timeout 3 s)
-        try {
-          const res = await fetchWithTimeout(HOOKS.TTS_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: cleanSpeech, voice: "Kore", lang: "fr-FR" })
-          }, 3000);
-          if (myReq !== audioCtrl.requestId) return;
-          if (res.ok) {
-            const ctype = res.headers.get("content-type") || "";
-            if (ctype.includes("audio/")) {
-              const blob = await res.blob();
-              if (myReq !== audioCtrl.requestId) return;
-              const url = URL.createObjectURL(blob);
-              const audio = new Audio(url);
-              audioCtrl.htmlAudio = audio;
-              audioCtrl.isSpeaking = true;
-              setMasterAudioIndicator(true);
-              if (btnEl) {
-                btnEl.dataset.audioState = "playing";
-                btnEl.textContent = "⏹️ Arrêter";
-              }
-              audio.onended = () => {
-                URL.revokeObjectURL(url);
-                stopAllAudio();
-              };
-              audio.onerror = () => {
-                URL.revokeObjectURL(url);
-                fallbackSpeechSynthesis(btnEl, cleanSpeech, myReq);
-              };
-              await audio.play();
-              return;
-            }
-          }
-        } catch (e) {
-          // Bascule silencieuse vers speechSynthesis natif
-        }
-
-        if (myReq !== audioCtrl.requestId) return;
-        fallbackSpeechSynthesis(btnEl, cleanSpeech, myReq);
+        audio.basculer(stripMarkdownForCleanText(textToSpeak).slice(0, 3600), id, { langue: "fr" });
+        syncAudioButtons();
       }
-
-      function fallbackSpeechSynthesis(btnEl, text, reqId) {
-        if (reqId !== audioCtrl.requestId) return;
-        if (typeof window.speechSynthesis === "undefined") {
-          stopAllAudio();
-          showToast("La synthèse vocale n'est pas disponible sur ce navigateur.");
-          return;
-        }
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = "fr-FR";
-          utter.rate = 0.96;
-          const frVoice = pickFrenchVoice();
-          if (frVoice) utter.voice = frVoice;
-
-          audioCtrl.isSpeaking = true;
-          setMasterAudioIndicator(true);
-          if (btnEl) {
-            btnEl.dataset.audioState = "playing";
-            btnEl.textContent = "⏹️ Arrêter";
-          }
-          utter.onend = () => {
-            if (reqId === audioCtrl.requestId) stopAllAudio();
-          };
-          utter.onerror = () => {
-            if (reqId === audioCtrl.requestId) stopAllAudio();
-          };
-          window.speechSynthesis.speak(utter);
-        } catch (e) {
-          stopAllAudio();
-        }
-      }
-
-      /* Dictée vocale continue (fr-FR) */
-      let recognition = null;
-      let isDictating = false;
 
       function toggleDictation() {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -4070,97 +3268,13 @@
         }
       }
 
-      /* Rendu des listes écosystème Alphabette */
-      function renderSuiteModals() {
-        const allList = document.getElementById("all-apps-list");
-        const newList = document.getElementById("new-apps-list");
-        if (allList) {
-          allList.innerHTML = ALPHABETTE_APPS.map(app => {
-            const isFav = state.favorites.includes(app.id);
-            return (
-              '<div class="suite-row">' +
-                '<div>' +
-                  '<a href="' + escapeHtml(app.url) + '" ' + (app.url.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : "") + ' style="font-weight:700; color:var(--ink); text-decoration:none;">' + escapeHtml(app.name) + '</a>' +
-                  '<div class="codex-muted" style="font-size:13px;">' + escapeHtml(app.desc) + '</div>' +
-                '</div>' +
-                '<button type="button" class="fav-star-btn" data-fav-app="' + app.id + '" aria-pressed="' + isFav + '" aria-label="Mettre ' + escapeHtml(app.name) + ' en favori">' + (isFav ? "⭐" : "☆") + '</button>' +
-              '</div>'
-            );
-          }).join("");
-        }
-
-        if (newList) {
-          newList.innerHTML = ALPHABETTE_APPS.filter(a => a.isNew).map(app => {
-            const isFav = state.favorites.includes(app.id);
-            return (
-              '<div class="suite-row">' +
-                '<div>' +
-                  '<strong>' + escapeHtml(app.name) + '</strong>' +
-                  '<div class="codex-muted" style="font-size:13px;">' + escapeHtml(app.desc) + '</div>' +
-                '</div>' +
-                '<button type="button" class="fav-star-btn" data-fav-app="' + app.id + '" aria-pressed="' + isFav + '" aria-label="Mettre ' + escapeHtml(app.name) + ' en favori">' + (isFav ? "⭐" : "☆") + '</button>' +
-              '</div>'
-            );
-          }).join("");
-        }
-
-        document.querySelectorAll("[data-fav-app]").forEach(btn => {
-          btn.addEventListener("click", function () {
-            const id = btn.getAttribute("data-fav-app");
-            if (state.favorites.includes(id)) {
-              state.favorites = state.favorites.filter(x => x !== id);
-            } else {
-              state.favorites.push(id);
-            }
-            saveFavorites();
-            renderSuiteModals();
-          });
-        });
-      }
-
-      /* Rendu des préférences UI (Jour/Nuit, BIG, Épinglé, Mode simple, Statut compte) */
+      /* Thème, BIG (zoom) et mode simple viennent de la barre officielle : on les reflète sur les classes de l'appli. */
       function applyPrefsToDOM() {
-        document.documentElement.classList.toggle("dark", !!state.prefs.dark);
-        document.documentElement.classList.toggle("big-mode", !!state.prefs.big);
-        document.documentElement.classList.toggle("simple-mode", !!state.prefs.simple);
-
-        const themeIcon = document.getElementById("theme-icon");
-        if (themeIcon) {
-          themeIcon.innerHTML = state.prefs.dark
-            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
-            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
-        }
-
-        const bigBtn = document.getElementById("btn-big-mode");
-        if (bigBtn) bigBtn.setAttribute("aria-pressed", String(!!state.prefs.big));
-
-        const pinStar = document.getElementById("pin-star-indicator");
-        if (pinStar) pinStar.hidden = !state.prefs.pinned;
-        const pinState = document.getElementById("menu-pin-state");
-        if (pinState) pinState.textContent = state.prefs.pinned ? "Épinglée" : "";
-
-        const simpleState = document.getElementById("menu-simple-state");
-        if (simpleState) simpleState.textContent = state.prefs.simple ? "Actif" : "";
-
-        const banner = document.getElementById("account-status-banner");
-        const menuAcc = document.getElementById("menu-account-badge");
-        const clearBtn = document.getElementById("btn-clear-invite-code");
-        if (state.explorer.activatedCode) {
-          if (banner) {
-            banner.innerHTML = "<strong>Statut actuel : Code activé (" + escapeHtml(state.explorer.activatedCode) + ")</strong>" +
-              "<p style='margin:6px 0 0;'>Accès libre jusqu'au 7 mai 2027 + prolongation offerte grâce à votre code validé localement.</p>";
-          }
-          if (menuAcc) menuAcc.textContent = "Code actif";
-          if (clearBtn) clearBtn.hidden = false;
-        } else {
-          if (banner) {
-            banner.innerHTML = "<strong>Statut actuel : Accès libre découverte</strong>" +
-              "<p style='margin:6px 0 0;'>Vous profitez gratuitement de l'intégralité d'A réflexion I jusqu'au 7 mai 2027.</p>";
-          }
-          if (menuAcc) menuAcc.textContent = "Gratuit";
-          if (clearBtn) clearBtn.hidden = true;
-        }
+        const r = document.documentElement;
+        r.classList.toggle("dark", r.dataset.abTheme === "nuit");
+        r.classList.toggle("simple-mode", r.dataset.abSimple === "oui");
       }
+      new MutationObserver(applyPrefsToDOM).observe(document.documentElement, { attributes: true, attributeFilter: ["data-ab-theme", "data-ab-simple"] });
 
       /* Rendu des 6 modèles, curseurs, IA et modes */
       function renderSetupControls() {
@@ -5098,130 +4212,17 @@
         document.addEventListener("keydown", ev => {
           if (ev.key === "Escape") {
             document.querySelectorAll(".modal-backdrop.open").forEach(m => closeModal(m.id));
-            document.getElementById("more-options-menu").classList.remove("open");
-            document.getElementById("btn-more-options").setAttribute("aria-expanded", "false");
           }
         });
 
-        // Double Barre Alphabette
-        document.getElementById("btn-all-apps").addEventListener("click", () => { renderSuiteModals(); openModal("modal-all-apps"); });
-        document.getElementById("btn-new-apps").addEventListener("click", () => { renderSuiteModals(); openModal("modal-new-apps"); });
-        document.getElementById("btn-subscription").addEventListener("click", () => { applyPrefsToDOM(); openModal("modal-subscription"); });
-        document.getElementById("btn-donate").addEventListener("click", () => {
-          document.getElementById("rib-iban-display").textContent = HOOKS.RIB_DON_IBAN;
-          openModal("modal-donate");
-        });
+        // La Double Barre (suite, nouveautés, abonnement, don, BIG, nuit, voix, menu ⋯) est la barre officielle Alphabette.
         document.getElementById("btn-about").addEventListener("click", () => openModal("modal-about"));
-        document.getElementById("btn-scroll-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-
-        document.getElementById("btn-big-mode").addEventListener("click", () => {
-          state.prefs.big = !state.prefs.big;
-          savePrefs();
-          applyPrefsToDOM();
-          showToast(state.prefs.big ? "Mode grand texte BIG activé." : "Taille de texte standard rétablie.");
-        });
-
-        document.getElementById("btn-theme-toggle").addEventListener("click", () => {
-          state.prefs.dark = !state.prefs.dark;
-          savePrefs();
-          applyPrefsToDOM();
-        });
-
-        document.getElementById("btn-master-audio").addEventListener("click", function () {
-          if (audioCtrl.isSpeaking) {
-            stopAllAudio();
-            showToast("Lecture vocale interrompue.");
-          } else {
-            const s = getActiveSession();
-            if (s) {
-              toggleAudioPlayback(null, buildShortSmsSummary(getActiveProject(), s));
-            } else {
-              toggleAudioPlayback(null, "Bienvenue dans A réflexion I, le conseil stratégique multi-IA d'Alphabette. Choisissez un modèle ou racontez votre projet pour démarrer.");
-            }
-          }
-        });
-
-        // Menu (...)
-        const moreBtn = document.getElementById("btn-more-options");
-        const moreMenu = document.getElementById("more-options-menu");
-        moreBtn.addEventListener("click", ev => {
-          ev.stopPropagation();
-          const open = !moreMenu.classList.contains("open");
-          moreMenu.classList.toggle("open", open);
-          moreBtn.setAttribute("aria-expanded", String(open));
-        });
-        document.addEventListener("click", ev => {
-          if (!moreMenu.contains(ev.target) && ev.target !== moreBtn) {
-            moreMenu.classList.remove("open");
-            moreBtn.setAttribute("aria-expanded", "false");
-          }
-        });
-
-        document.getElementById("menu-pin").addEventListener("click", () => {
-          state.prefs.pinned = !state.prefs.pinned;
-          savePrefs();
-          applyPrefsToDOM();
-          moreMenu.classList.remove("open");
-          showToast(state.prefs.pinned ? "A réflexion I épinglée ⭐" : "Application désépinglée.");
-        });
-        document.getElementById("menu-account").addEventListener("click", () => { moreMenu.classList.remove("open"); openModal("modal-subscription"); });
-        document.getElementById("menu-simple").addEventListener("click", () => {
-          state.prefs.simple = !state.prefs.simple;
-          if (state.prefs.simple) state.prefs.big = true;
-          savePrefs();
-          applyPrefsToDOM();
-          moreMenu.classList.remove("open");
-          showToast(state.prefs.simple ? "Mode simple activé : interface allégée et agrandie." : "Mode complet rétabli.");
-        });
-        document.getElementById("menu-install").addEventListener("click", () => { moreMenu.classList.remove("open"); openModal("modal-install"); });
-        document.getElementById("menu-feedback").addEventListener("click", () => { moreMenu.classList.remove("open"); openModal("modal-feedback"); });
-        document.getElementById("menu-print").addEventListener("click", () => { moreMenu.classList.remove("open"); window.print(); });
-        document.getElementById("menu-lang").addEventListener("click", () => { moreMenu.classList.remove("open"); openModal("modal-lang"); });
-
-        // Modale Abonnement & Code Explorateur
-        document.getElementById("btn-stripe-hook").addEventListener("click", () => {
-          if (HOOKS.STRIPE_CHECKOUT_URL) {
-            window.location.href = HOOKS.STRIPE_CHECKOUT_URL;
-          } else {
-            showToast("L'accès est 100 % gratuit jusqu'au 7 mai 2027. Aucun paiement n'est demandé aujourd'hui.");
-          }
-        });
-
-        document.getElementById("btn-apply-invite-code").addEventListener("click", () => {
-          const val = document.getElementById("invite-code-input").value.trim().toUpperCase();
-          const check = validateExplorerOrInviteCode(val);
-          const msgEl = document.getElementById("invite-code-msg");
-          if (!check.valid) {
-            msgEl.style.color = "var(--danger)";
-            msgEl.textContent = "Code non reconnu. Format attendu : OCTET-XXXX-2027 ou code d'invitation Alphabette.";
-            return;
-          }
-          state.explorer.activatedCode = val;
-          state.explorer.activatedAt = new Date().toISOString();
-          saveExplorer();
-          applyPrefsToDOM();
-          msgEl.style.color = "var(--ok)";
-          msgEl.textContent = "Code validé localement : " + check.kind + ".";
-          showToast("Code activé sur cet appareil !");
-        });
-
-        document.getElementById("btn-clear-invite-code").addEventListener("click", () => {
-          state.explorer.activatedCode = "";
-          saveExplorer();
-          applyPrefsToDOM();
-          document.getElementById("invite-code-msg").textContent = "Code retiré.";
-        });
 
         document.getElementById("btn-copy-secret-code").addEventListener("click", () => {
           copyToClipboard(state.explorer.secretCode, "Code Explorateur d'Octet copié !");
         });
         document.getElementById("btn-activate-secret-code").addEventListener("click", () => {
-          state.explorer.activatedCode = state.explorer.secretCode;
-          state.explorer.activatedAt = new Date().toISOString();
-          saveExplorer();
-          applyPrefsToDOM();
-          closeModal("modal-octet-secret");
-          showToast("Votre code Explorateur d'Octet est activé !");
+          copyToClipboard(state.explorer.secretCode, "Code copié : collez-le dans l'inscription Alphabette.");
         });
 
         // Avis
@@ -5505,7 +4506,6 @@
       /* Démarrage */
       loadState();
       applyPrefsToDOM();
-      renderSuiteModals();
       renderSetupControls();
       renderActiveSession();
       bindEvents();
