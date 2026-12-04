@@ -1058,10 +1058,16 @@
             Pour entrepreneurs, créateurs, associations, seniors, étudiants et projets de vie. Réunissez librement plusieurs intelligences artificielles autour de la table d'Octet — sans rôles caricaturaux — pour trancher, chiffrer et sécuriser votre plan d'action.
           </p>
         </div>
-        <div class="btn-row no-print" style="max-width:100%;">
-          <button type="button" class="btn" id="btn-about" aria-label="À propos d'A réflexion I et différence avec IA Débat"><span>ℹ️ À propos</span></button>
-          <button type="button" class="btn" id="btn-open-keys"><span>🔑 Connexion des IA <span id="keys-status-summary" class="tabular"></span></span></button>
-          <button type="button" class="btn" id="btn-open-history"><span>📜 Carnet de décisions (<span id="history-count" class="tabular">0</span>)</span></button>
+        <div class="no-print" style="display:flex; flex-direction:column; align-items:flex-start; gap:10px; max-width:100%;">
+          <div class="btn-row" style="max-width:100%;">
+            <button type="button" class="btn" id="btn-about" aria-label="À propos d'A réflexion I et différence avec IA Débat"><span>ℹ️ À propos</span></button>
+            <button type="button" class="btn" id="btn-open-keys"><span>🔑 Connexion des IA <span id="keys-status-summary" class="tabular"></span></span></button>
+            <button type="button" class="btn" id="btn-open-history"><span>📜 Carnet de décisions (<span id="history-count" class="tabular">0</span>)</span></button>
+          </div>
+          <div style="max-width:560px;">
+            <button type="button" class="btn" id="btn-ai-guide" aria-label="Télécharger le fichier guide à donner à votre intelligence artificielle"><span>🤖 Fichier guide pour mon IA (.json)</span></button>
+            <p class="codex-muted" style="margin:6px 0 0; font-size:calc(14px * var(--font-scale));">Vous utilisez déjà une IA (ChatGPT, Claude, Gemini…) ? Donnez-lui ce fichier : elle vous posera les bonnes questions et vous rendra un dossier prêt à importer ici.</p>
+          </div>
         </div>
       </div>
 
@@ -4336,6 +4342,72 @@
           showToast("Dossier projet exporté (.json).");
         });
 
+        document.getElementById("btn-ai-guide").addEventListener("click", () => {
+          const juryRoles = Array.from(document.querySelectorAll("#jury-role-select option")).map(o => o.value);
+          const exemple = {
+            name: "Atelier & Boutique de quartier",
+            identity: {
+              name: "Atelier & Boutique de quartier",
+              goal: "Augmenter la fréquentation locale de 25 % sur 6 mois",
+              audience: "Habitants dans un rayon de 5 km",
+              strengths: "Qualité artisanale, contact humain",
+              constraints: "Budget marketing quasi nul"
+            },
+            sliders: { budget: SLIDER_OPTIONS.budget[1], time: SLIDER_OPTIONS.time[1], tech: SLIDER_OPTIONS.tech[1] },
+            brief: "Exposé libre de la situation, en plusieurs phrases, avec les chiffres et le contexte donnés par la personne.",
+            selectedAIs: ["mistral", "claude", "gemini"],
+            mode: "express",
+            options: ["Option A (facultatif)", "Option B (facultatif)", ""],
+            juryRole: "Banquier",
+            sessions: [],
+            activeSessionId: null,
+            matrixPoints: [],
+            roadmap: []
+          };
+          const guide = {
+            type: "A-reflexion-I_guide-pour-IA",
+            version: 1,
+            application: "A réflexion I — Conseil stratégique multi-IA (alphabette.fr)",
+            a_lire_par: "Une intelligence artificielle (ChatGPT, Claude, Gemini, Mistral…) utilisée par la personne qui vous a remis ce fichier.",
+            contexte: "A réflexion I réunit plusieurs IA autour d'une table ronde pour aider une personne à trancher, chiffrer et sécuriser un projet. L'application accepte l'import d'un « dossier projet » au format .json : c'est ce que vous devez préparer pour la personne.",
+            votre_mission: [
+              "1. Présentez-vous en une phrase et expliquez à la personne que vous allez préparer son dossier pour A réflexion I.",
+              "2. Posez-lui, une ou deux questions à la fois et en français simple, les informations nécessaires : son projet, son objectif, ses clients ou son public, ses atouts, ses contraintes, son budget, son temps disponible, son niveau technique, et d'éventuelles options à comparer.",
+              "3. N'inventez aucun chiffre ni aucun fait : si une information manque, laissez le champ vide ou posez la question.",
+              "4. Quand vous avez assez d'éléments, répondez UNIQUEMENT avec le dossier au format JSON ci-dessous, dans un seul bloc de code, sans texte à l'intérieur du bloc.",
+              "5. Terminez par une phrase : « Enregistrez ce bloc dans un fichier nommé dossier.json, puis dans A réflexion I cliquez sur « Importer (.json) ». »"
+            ],
+            champs: {
+              name: "Nom du dossier projet (obligatoire, texte court).",
+              identity: "Objet avec name, goal (objectif chiffré si possible), audience, strengths, constraints — des textes courts.",
+              sliders: "Objet avec budget, time, tech. Chaque valeur doit être EXACTEMENT l'une des valeurs autorisées.",
+              brief: "L'exposé de la situation, rédigé à la première personne, fidèle à ce que la personne a dit.",
+              selectedAIs: "Liste d'au moins 2 identifiants d'IA parmi les valeurs autorisées.",
+              mode: "Un identifiant parmi les modes autorisés.",
+              options: "Liste de 3 textes (laisser « » pour une option vide). Utile surtout pour le mode « arbitrage ».",
+              juryRole: "Utile seulement pour le mode « jury ».",
+              sessions: "Toujours []", activeSessionId: "Toujours null", matrixPoints: "Toujours []", roadmap: "Toujours []"
+            },
+            valeurs_autorisees: {
+              "sliders.budget": SLIDER_OPTIONS.budget,
+              "sliders.time": SLIDER_OPTIONS.time,
+              "sliders.tech": SLIDER_OPTIONS.tech,
+              selectedAIs: AI_CATALOG.map(a => ({ id: a.id, nom: a.name })),
+              mode: MODES.map(m => ({ id: m.id, effet: m.desc })),
+              juryRole: juryRoles
+            },
+            regles: [
+              "Le JSON doit être valide (guillemets doubles, pas de commentaire, pas de virgule finale).",
+              "Respectez exactement les noms de champs et les valeurs autorisées.",
+              "Écrivez tout le contenu en français.",
+              "Ne demandez jamais de clé d'API, de mot de passe ni de donnée bancaire."
+            ],
+            exemple_de_dossier: exemple
+          };
+          downloadFile("A-reflexion-I_guide-pour-IA.json", JSON.stringify(guide, null, 2), "application/json");
+          showToast("Fichier guide téléchargé : donnez-le à votre IA.");
+        });
+
         document.getElementById("input-import-json").addEventListener("change", function () {
           const file = this.files && this.files[0];
           if (!file) return;
@@ -4347,7 +4419,14 @@
               return;
             }
             imported.id = uid("prj");
-            if (!imported.sliders) imported.sliders = createEmptyProject().sliders;
+            const base = createEmptyProject(imported.name);
+            Object.keys(base).forEach(k => { if (imported[k] === undefined || imported[k] === null) imported[k] = base[k]; });
+            imported.identity = Object.assign({}, base.identity, imported.identity || {});
+            imported.sliders = Object.assign({}, base.sliders, imported.sliders || {});
+            if (!Array.isArray(imported.options)) imported.options = base.options;
+            if (!Array.isArray(imported.sessions)) imported.sessions = [];
+            if (!Array.isArray(imported.matrixPoints)) imported.matrixPoints = [];
+            if (!Array.isArray(imported.roadmap)) imported.roadmap = [];
             if (!Array.isArray(imported.selectedAIs) || imported.selectedAIs.length < 2) imported.selectedAIs = ["mistral", "claude", "gemini"];
             state.projects.unshift(imported);
             state.activeProjectId = imported.id;
