@@ -2286,7 +2286,7 @@
               { role: "user", content: userPrompt }
             ],
             temperature: 0.65,
-            max_tokens: (opts && opts.maxTokens) || 2000
+            max_tokens: (opts && opts.maxTokens) || 4000
           })
         }, (opts && opts.timeoutMs) || 45000);
         if (!res.ok) {
@@ -2294,9 +2294,23 @@
           throw makeApiError("OpenRouter (" + ai.openRouterModel + ")", res.status, errText);
         }
         const data = await res.json();
-        const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (!text) throw new Error("Réponse vide OpenRouter (" + ai.openRouterModel + ")");
-        return { text: text.trim(), modelUsed: data.model || ai.openRouterModel, sourceLabel: "Votre clé OpenRouter" };
+        // OpenRouter peut répondre 200 avec une erreur dans le corps : on ne l'avale pas
+        if (data && data.error) {
+          throw makeApiError("OpenRouter (" + ai.openRouterModel + ")", Number(data.error.code) || 502, JSON.stringify(data));
+        }
+        const choice = data && data.choices && data.choices[0];
+        let content = choice && choice.message && choice.message.content;
+        if (Array.isArray(content)) content = content.map(part => (part && (part.text || part.content)) || "").join("");
+        const text = String(content || "").trim();
+        if (!text) {
+          throw new Error("Réponse vide OpenRouter (" + ai.openRouterModel + ", finish_reason : " + ((choice && choice.finish_reason) || "inconnu") + ")");
+        }
+        const cut = choice && choice.finish_reason === "length";
+        return {
+          text: cut ? text + "\n\n⚠️ Réponse tronquée : la limite de longueur a été atteinte." : text,
+          modelUsed: data.model || ai.openRouterModel,
+          sourceLabel: "Votre clé OpenRouter"
+        };
       }
 
       async function callDirectProvider(ai, systemPrompt, userPrompt) {
@@ -2900,7 +2914,7 @@
           .map(e => e.speaker + " (" + e.modelBadge + ") : " + e.text).join("\n\n");
         const basePrompt = buildSynthesisPrompt(mode, contextPrompt, digest, responders);
         const synthSys = "Tu produis uniquement du JSON strict et fidèle en français.";
-        const synthOpts = { maxTokens: 4000, timeoutMs: 70000 };
+        const synthOpts = { maxTokens: 6000, timeoutMs: 90000 };
         let parsed = null;
         let lastErr = null;
 
@@ -3172,6 +3186,7 @@
             const mediaNotes = state.attachedMedia && state.attachedMedia.notes ? state.attachedMedia.notes : "";
             const responders = getRealResponderIds(s).map(getAIById).filter(Boolean);
             await runSynthesis(p, s, buildProjectContextPrompt(p, mediaNotes), responders);
+            syncProjectRoadmap(p, s);
           }
           saveProjects();
           renderActiveSession();
@@ -4222,6 +4237,20 @@
         verdictEl.textContent = getConsensusVerdict(score);
       }
 
+      /* La feuille de route du projet suit les actions P1, P2… de la séance, sans jamais perdre les coches de l'utilisateur */
+      function syncProjectRoadmap(p, session) {
+        const incoming = (session.roadmap || []).map(item => Object.assign({}, item));
+        const current = Array.isArray(p.roadmap) ? p.roadmap : [];
+        if (!current.length || !current.some(t => t.done)) {
+          p.roadmap = incoming;
+          return;
+        }
+        incoming.forEach(item => {
+          if (!current.some(t => t.text === item.text)) current.push(item);
+        });
+        p.roadmap = current;
+      }
+
       function renderRoadmap() {
         const p = getActiveProject();
         const list = Array.isArray(p.roadmap) ? p.roadmap : [];
@@ -4318,10 +4347,7 @@
           if (!Array.isArray(p.sessions)) p.sessions = [];
           p.sessions.unshift(session);
           p.activeSessionId = session.id;
-          // Remplit la feuille de route uniquement si vide, sinon ajoute sans écraser les coches de l'utilisateur
-          if (!Array.isArray(p.roadmap) || p.roadmap.length === 0) {
-            p.roadmap = (session.roadmap || []).map(x => Object.assign({}, x));
-          }
+          syncProjectRoadmap(p, session);
           saveProjects();
           renderSetupControls();
           renderActiveSession();
@@ -5214,6 +5240,7 @@
         describeAIError,
         runLiveCouncilSession,
         retryFailedAIs,
+        syncProjectRoadmap,
         getAIs: () => AI_CATALOG,
         getState: () => state,
         generateOctetExplorerCode,

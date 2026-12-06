@@ -333,3 +333,32 @@ test('markdown renders to structured, escaped HTML (no raw ### or ** left for th
   assert.equal(evil.includes('href="javascript'), false);
   assert.ok(evil.includes('href="https://alphabette.fr" target="_blank" rel="noopener noreferrer"'));
 });
+
+
+test('roadmap follows the new session actions without losing ticked items', () => {
+  const engine = loadEngineFromIndexHtml();
+  const p = engine.createEmptyProject('R');
+  p.roadmap = [{ id: 'old1', horizon: '7 jours', text: 'Ancienne étape', done: false }];
+  engine.syncProjectRoadmap(p, { roadmap: [{ id: 'n1', horizon: '7 jours', text: 'P1 — Nouveau', done: false }] });
+  assert.deepEqual([...p.roadmap.map((r: any) => r.text)], ['P1 — Nouveau'], 'untouched old roadmap is replaced');
+  p.roadmap[0].done = true;
+  engine.syncProjectRoadmap(p, { roadmap: [{ id: 'n2', horizon: '30 jours', text: 'P2 — Suite', done: false }] });
+  assert.deepEqual([...p.roadmap.map((r: any) => r.text)], ['P1 — Nouveau', 'P2 — Suite'], 'ticked items are kept');
+});
+
+test('OpenRouter empty, array and truncated replies are handled and never silent', async () => {
+  const mk = (choice: any, extra: any = {}) => async () => ({ ok: true, status: 200, text: async () => '', json: async () => ({ model: 'm', choices: [choice], ...extra }) });
+  const run = async (fetchImpl: any) => {
+    const engine = loadEngineFromIndexHtml({ fetch: fetchImpl });
+    const { p } = setupProject(engine, ['claude']);
+    return engine.runLiveCouncilSession(p, 'express', '');
+  };
+  let s = await run(mk({ message: { content: '' }, finish_reason: 'length' }));
+  assert.match(s.failures[0].message, /finish_reason : length/);
+  s = await run(mk({ message: { content: [{ type: 'text', text: 'Bloc A' }, { type: 'text', text: ' et B' }] }, finish_reason: 'stop' }));
+  assert.ok(s.entries[0].text.startsWith('Bloc A et B'));
+  s = await run(mk({ message: { content: 'Texte coupé' }, finish_reason: 'length' }));
+  assert.match(s.entries[0].text, /Réponse tronquée/);
+  s = await run(async () => ({ ok: true, status: 200, text: async () => '', json: async () => ({ error: { code: 402, message: 'Insufficient credits' } }) }));
+  assert.equal(s.failures[0].status, 402);
+});
