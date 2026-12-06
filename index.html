@@ -741,6 +741,79 @@
       white-space: pre-wrap;
     }
 
+    /* Rendu Markdown structuré (délibérations, export PDF) */
+    .ai-response-body.md-body {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .md-body > :first-child { margin-top: 0; }
+    .md-body > :last-child { margin-bottom: 0; }
+    .md-body p { margin: 0 0 10px; }
+    .md-body h4 {
+      font-family: var(--font-serif);
+      font-size: calc(18px * var(--font-scale));
+      color: var(--accent);
+      margin: 16px 0 6px;
+      line-height: 1.3;
+    }
+    .md-body h5 {
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 700;
+      color: var(--ink);
+      margin: 12px 0 4px;
+      line-height: 1.35;
+    }
+    .md-body ul, .md-body ol { margin: 0 0 10px; padding-left: 24px; }
+    .md-body li { margin-bottom: 4px; }
+    .md-body li > ul, .md-body li > ol { margin: 4px 0 0; }
+    .md-body blockquote {
+      margin: 0 0 10px;
+      padding: 6px 12px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg-card-alt);
+    }
+    .md-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      background: var(--bg-card-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .md-body hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+    .md-body a { color: var(--accent-hover); text-decoration: underline; }
+    .md-body .md-table-wrap { overflow-x: auto; margin: 0 0 10px; }
+    .md-body table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
+    .md-body th, .md-body td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: top; }
+    .md-body th { background: var(--bg-card-alt); }
+
+    /* Consensus impossible (moins de 2 IA) */
+    .consensus-impossible {
+      margin: 8px 0 0;
+      font-weight: 700;
+      color: var(--warn);
+    }
+
+    /* Cartes d'erreur des IA absentes */
+    .ai-failures { display: grid; gap: 10px; margin-bottom: 16px; }
+    .ai-failures-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .status-box.err {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+    .ai-failure-detail {
+      margin: 6px 0 0;
+      font-size: calc(14px * var(--font-scale));
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
     /* Blocs Accord / Fracture / Angles Morts */
     .status-box {
       border-radius: 8px;
@@ -1056,6 +1129,10 @@
         border: 1px solid #999 !important;
         break-inside: avoid;
       }
+      .md-body h4, .md-body h5 { break-after: avoid; color: #111111 !important; }
+      .md-body table, .md-body blockquote, .md-body li { break-inside: avoid; }
+      .md-body a { color: #111111 !important; }
+      .ai-failures { display: none !important; }
     }
   </style>
 </head>
@@ -1281,7 +1358,8 @@
               <div class="consensus-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="consensus-bar">
                 <div class="consensus-marker" id="consensus-marker" style="left: 50%;"></div>
               </div>
-              <div class="consensus-scale">
+              <p id="consensus-impossible" class="consensus-impossible" role="status" hidden></p>
+              <div class="consensus-scale" id="consensus-scale">
                 <span>0 % Fracture forte</span>
                 <span id="consensus-verdict" style="font-weight:600; color:var(--ink);">En attente</span>
                 <span>100 % Accord unanime</span>
@@ -1294,7 +1372,8 @@
 
     <!-- Zone de Délibération & Résultats (affichée dès qu'une séance est lancée ou chargée) -->
     <section id="session-results-area" hidden aria-label="Délibérations et synthèse stratégique">
-      <div id="honesty-source-banner" class="honesty-banner" hidden></div>
+      <div id="honesty-source-banner" class="honesty-banner" role="status" hidden></div>
+      <div id="ai-failures-box" class="ai-failures no-print" hidden></div>
 
       <!-- Prises de parole autour de la table -->
       <div class="codex-card" id="transcript-section">
@@ -1348,13 +1427,13 @@
         <!-- 1. Détecteur d'Accord & de Fracture -->
         <div class="grid-2-equal" style="margin-bottom:16px;">
           <div class="status-box ok">
-            <h3 style="margin:0 0 6px; color:var(--ok); font-size: calc(17px * var(--font-scale));">✓ Points d'accord unanimes</h3>
-            <p class="codex-muted" style="margin:0 0 6px;">Actions sûres à lancer sans tarder.</p>
+            <h3 id="title-agreements" style="margin:0 0 6px; color:var(--ok); font-size: calc(17px * var(--font-scale));">✓ Points d'accord unanimes</h3>
+            <p id="sub-agreements" class="codex-muted" style="margin:0 0 6px;">Actions sûres à lancer sans tarder.</p>
             <ul class="status-list" id="list-agreements"></ul>
           </div>
           <div class="status-box warn">
-            <h3 style="margin:0 0 6px; color:var(--warn); font-size: calc(17px * var(--font-scale));">⚡ Points de divergence</h3>
-            <p class="codex-muted" style="margin:0 0 6px;">Arbitrages stratégiques où c'est à vous de décider.</p>
+            <h3 id="title-divergences" style="margin:0 0 6px; color:var(--warn); font-size: calc(17px * var(--font-scale));">⚡ Points de divergence</h3>
+            <p id="sub-divergences" class="codex-muted" style="margin:0 0 6px;">Arbitrages stratégiques où c'est à vous de décider.</p>
             <ul class="status-list" id="list-divergences"></ul>
           </div>
         </div>
@@ -1695,13 +1774,13 @@
       };
 
       const AI_CATALOG = [
-        { id: "mistral", name: "Mistral", color: "#ea580c", openRouterModel: "mistralai/mistral-large-latest", openRouterFree: "mistralai/mistral-small-3.1-24b-instruct:free", directProvider: "mistral", directModel: "mistral-large-latest" },
-        { id: "claude", name: "Claude", color: "#b45309", openRouterModel: "anthropic/claude-sonnet-4", openRouterFree: "anthropic/claude-sonnet-4", directProvider: "anthropic", directModel: "claude-sonnet-4-20250514" },
-        { id: "gemini", name: "Gemini", color: "#2563eb", openRouterModel: "google/gemini-2.5-flash", openRouterFree: "google/gemini-2.5-flash", directProvider: "gemini", directModel: "gemini-2.5-flash" },
+        { id: "mistral", name: "Mistral", color: "#ea580c", openRouterModel: "mistralai/mistral-large-2512", openRouterFree: "mistralai/mistral-small-3.1-24b-instruct:free", directProvider: "mistral", directModel: "mistral-large-latest" },
+        { id: "claude", name: "Claude", color: "#b45309", openRouterModel: "anthropic/claude-sonnet-5.5", openRouterFree: "anthropic/claude-sonnet-5.5", directProvider: "anthropic", directModel: "claude-sonnet-5-5" },
+        { id: "gemini", name: "Gemini", color: "#2563eb", openRouterModel: "google/gemini-3-flash-preview", openRouterFree: "google/gemini-3-flash-preview", directProvider: "gemini", directModel: "gemini-2.5-flash" },
         { id: "openai", name: "ChatGPT (OpenAI)", color: "#059669", openRouterModel: "openai/gpt-4o-mini", openRouterFree: "openai/gpt-4o-mini", directProvider: "openai", directModel: "gpt-4o-mini" },
-        { id: "deepseek", name: "DeepSeek", color: "#4338ca", openRouterModel: "deepseek/deepseek-chat", openRouterFree: "deepseek/deepseek-chat:free", directProvider: "deepseek", directModel: "deepseek-chat" },
-        { id: "grok", name: "Grok (xAI)", color: "#334155", openRouterModel: "x-ai/grok-3", openRouterFree: "x-ai/grok-3", directProvider: "grok", directModel: "grok-3" },
-        { id: "opensource", name: "Llama / Qwen", color: "#7c3aed", openRouterModel: "meta-llama/llama-3.3-70b-instruct:free", openRouterFree: "qwen/qwen-2.5-72b-instruct:free", directProvider: "openrouter", directModel: "meta-llama/llama-3.3-70b-instruct:free" }
+        { id: "deepseek", name: "DeepSeek", color: "#4338ca", openRouterModel: "deepseek/deepseek-chat", openRouterFree: "deepseek/deepseek-chat", directProvider: "deepseek", directModel: "deepseek-chat" },
+        { id: "grok", name: "Grok (xAI)", color: "#334155", openRouterModel: "x-ai/grok-4.3", openRouterFree: "x-ai/grok-4.3", directProvider: "grok", directModel: "grok-4.3" },
+        { id: "opensource", name: "Llama / Qwen", color: "#7c3aed", openRouterModel: "meta-llama/llama-3.3-70b-instruct", openRouterFree: "meta-llama/llama-3.3-70b-instruct", directProvider: "openrouter", directModel: "meta-llama/llama-3.3-70b-instruct" }
       ];
 
       const SLIDER_OPTIONS = {
@@ -1830,6 +1909,105 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
+      }
+
+      /* ---------- Markdown → HTML structuré (échappement AVANT conversion) ---------- */
+      function renderInlineMarkdown(raw) {
+        let t = escapeHtml(raw);
+        const codes = [];
+        t = t.replace(/`([^`\n]+)`/g, (m, c) => { codes.push(c); return "\u0001" + (codes.length - 1) + "\u0001"; });
+        t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        t = t.replace(/\*\*\*([^*\n]+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+        t = t.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
+        t = t.replace(/__([^_\n]+?)__/g, "<strong>$1</strong>");
+        t = t.replace(/(^|[^\w*])\*([^*\s][^*\n]*?)\*(?![\w*])/g, "$1<em>$2</em>");
+        t = t.replace(/(^|[^\w])_([^_\s][^_\n]*?)_(?![\w])/g, "$1<em>$2</em>");
+        t = t.replace(/\u0001(\d+)\u0001/g, (m, i) => "<code>" + codes[Number(i)] + "</code>");
+        return t;
+      }
+
+      function renderMarkdownToHtml(md) {
+        const lines = String(md == null ? "" : md).replace(/\r\n?/g, "\n").split("\n");
+        const listRe = /^(\s*)([-*•+]|\d+[.)])\s+(.*)$/;
+        const out = [];
+        let para = [];
+        let i = 0;
+        const flushPara = () => {
+          if (para.length) { out.push("<p>" + para.map(renderInlineMarkdown).join("<br>") + "</p>"); para = []; }
+        };
+        const splitRow = (row) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+
+        function renderList(items) {
+          let html = "";
+          const stack = [];
+          items.forEach(it => {
+            while (stack.length && it.indent < stack[stack.length - 1].indent) {
+              html += "</li></" + stack.pop().tag + ">";
+            }
+            if (!stack.length || it.indent > stack[stack.length - 1].indent) {
+              html += "<" + it.tag + ">";
+              stack.push({ indent: it.indent, tag: it.tag });
+            } else {
+              html += "</li>";
+            }
+            html += "<li>" + renderInlineMarkdown(it.text);
+          });
+          while (stack.length) html += "</li></" + stack.pop().tag + ">";
+          return html;
+        }
+
+        while (i < lines.length) {
+          const line = lines[i];
+          if (!line.trim()) { flushPara(); i++; continue; }
+          let m;
+          if ((m = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/))) {
+            flushPara();
+            const lvl = m[1].length <= 3 ? 4 : 5;
+            out.push("<h" + lvl + ">" + renderInlineMarkdown(m[2]) + "</h" + lvl + ">");
+            i++; continue;
+          }
+          if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flushPara(); out.push("<hr>"); i++; continue; }
+          if (/^\s*>/.test(line)) {
+            flushPara();
+            const q = [];
+            while (i < lines.length && /^\s*>/.test(lines[i])) { q.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
+            out.push("<blockquote>" + q.map(renderInlineMarkdown).join("<br>") + "</blockquote>");
+            continue;
+          }
+          if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+            flushPara();
+            const head = splitRow(line);
+            i += 2;
+            const rows = [];
+            while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { rows.push(splitRow(lines[i])); i++; }
+            out.push('<div class="md-table-wrap"><table><thead><tr>' + head.map(c => "<th>" + renderInlineMarkdown(c) + "</th>").join("") + "</tr></thead><tbody>" +
+              rows.map(r => "<tr>" + r.map(c => "<td>" + renderInlineMarkdown(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>");
+            continue;
+          }
+          if ((m = line.match(listRe))) {
+            flushPara();
+            const items = [];
+            while (i < lines.length) {
+              const lm = lines[i].match(listRe);
+              if (lm) {
+                items.push({ indent: Math.floor(lm[1].replace(/\t/g, "  ").length / 2), tag: /\d/.test(lm[2]) ? "ol" : "ul", text: lm[3] });
+                i++;
+              } else if (lines[i].trim() && /^\s{2,}\S/.test(lines[i]) && items.length) {
+                items[items.length - 1].text += "\n" + lines[i].trim();
+                i++;
+              } else break;
+            }
+            // normalise l'indentation (1ᵉʳ niveau = 0)
+            const base = items.reduce((mn, it) => Math.min(mn, it.indent), 99);
+            items.forEach(it => { it.indent -= base; it.text = it.text.replace(/\n/g, " "); });
+            out.push(renderList(items));
+            continue;
+          }
+          para.push(line.trim());
+          i++;
+        }
+        flushPara();
+        return out.join("");
       }
 
       function safeJsonParse(raw, fallback) {
@@ -2029,6 +2207,42 @@
         }
       }
 
+      /* Erreur d'API enrichie : code HTTP + motif exact renvoyé par le fournisseur (jamais avalée) */
+      function extractApiErrorDetail(bodyText) {
+        const raw = String(bodyText || "").trim();
+        if (!raw) return "";
+        try {
+          const j = JSON.parse(raw);
+          const e = j && (j.error || j);
+          let msg = (e && (e.message || e.error || e.detail)) || "";
+          if (typeof msg !== "string") msg = JSON.stringify(msg);
+          const prov = e && e.metadata && e.metadata.provider_name ? " [" + e.metadata.provider_name + "]" : "";
+          const rawMeta = e && e.metadata && typeof e.metadata.raw === "string" ? " — " + e.metadata.raw : "";
+          return (msg + prov + rawMeta).trim().slice(0, 300) || raw.slice(0, 300);
+        } catch (_) {
+          return raw.slice(0, 300);
+        }
+      }
+
+      function makeApiError(label, status, bodyText) {
+        const detail = extractApiErrorDetail(bodyText);
+        const err = new Error(label + " HTTP " + status + (detail ? " : " + detail : ""));
+        err.httpStatus = status;
+        err.detail = detail;
+        return err;
+      }
+
+      /* Motif lisible d'un échec (HTTP + message, réseau ou délai dépassé) */
+      function describeAIError(err) {
+        if (!err) return { status: null, message: "Erreur inconnue" };
+        if (err.httpStatus) {
+          return { status: err.httpStatus, message: "HTTP " + err.httpStatus + (err.detail ? " — " + err.detail : (err.message ? " — " + err.message : "")) };
+        }
+        if (err.name === "AbortError") return { status: null, message: "Délai dépassé (timeout) : le modèle n'a pas répondu à temps." };
+        if (err.name === "TypeError") return { status: null, message: "Erreur réseau : " + (err.message || "connexion impossible") };
+        return { status: null, message: String(err.message || err) };
+      }
+
       async function callRelayProxy(ai, systemPrompt, userPrompt) {
         const res = await fetchWithTimeout(HOOKS.AI_PROXY_URL, {
           method: "POST",
@@ -2056,7 +2270,7 @@
         };
       }
 
-      async function callOpenRouter(ai, systemPrompt, userPrompt, apiKey) {
+      async function callOpenRouter(ai, systemPrompt, userPrompt, apiKey, opts) {
         const res = await fetchWithTimeout("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -2071,16 +2285,17 @@
               { role: "system", content: systemPrompt },
               { role: "user", content: userPrompt }
             ],
-            temperature: 0.65
+            temperature: 0.65,
+            max_tokens: (opts && opts.maxTokens) || 2000
           })
-        }, 32000);
+        }, (opts && opts.timeoutMs) || 45000);
         if (!res.ok) {
           const errText = await res.text().catch(() => "");
-          throw new Error("OpenRouter HTTP " + res.status + (errText ? " : " + errText.slice(0, 120) : ""));
+          throw makeApiError("OpenRouter (" + ai.openRouterModel + ")", res.status, errText);
         }
         const data = await res.json();
         const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (!text) throw new Error("Réponse vide OpenRouter");
+        if (!text) throw new Error("Réponse vide OpenRouter (" + ai.openRouterModel + ")");
         return { text: text.trim(), modelUsed: data.model || ai.openRouterModel, sourceLabel: "Votre clé OpenRouter" };
       }
 
@@ -2096,7 +2311,7 @@
               contents: [{ role: "user", parts: [{ text: userPrompt }] }]
             })
           }, 30000);
-          if (!res.ok) throw new Error("Gemini HTTP " + res.status);
+          if (!res.ok) throw makeApiError("Gemini", res.status, await res.text().catch(() => ""));
           const data = await res.json();
           const text = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
             ? data.candidates[0].content.parts.map(p => p.text || "").join("\n").trim()
@@ -2121,7 +2336,7 @@
               messages: [{ role: "user", content: userPrompt }]
             })
           }, 32000);
-          if (!res.ok) throw new Error("Anthropic HTTP " + res.status);
+          if (!res.ok) throw makeApiError("Anthropic", res.status, await res.text().catch(() => ""));
           const data = await res.json();
           const text = Array.isArray(data.content) ? data.content.map(c => c.text || "").join("\n").trim() : "";
           if (!text) throw new Error("Réponse vide Anthropic");
@@ -2151,7 +2366,7 @@
               temperature: 0.65
             })
           }, 30000);
-          if (!res.ok) throw new Error(ai.name + " HTTP " + res.status);
+          if (!res.ok) throw makeApiError(ai.name, res.status, await res.text().catch(() => ""));
           const data = await res.json();
           const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
           if (!text) throw new Error("Réponse vide " + ai.name);
@@ -2160,11 +2375,11 @@
         return null;
       }
 
-      async function invokeSingleAI(ai, systemPrompt, userPrompt) {
+      async function invokeSingleAI(ai, systemPrompt, userPrompt, opts) {
         const direct = await callDirectProvider(ai, systemPrompt, userPrompt).catch(err => ({ _err: err }));
         if (direct && !direct._err) return direct;
         if (state.apiKeys.openrouter && state.apiKeys.openrouter.trim()) {
-          return await callOpenRouter(ai, systemPrompt, userPrompt, state.apiKeys.openrouter);
+          return await callOpenRouter(ai, systemPrompt, userPrompt, state.apiKeys.openrouter, opts);
         }
         try {
           return await callRelayProxy(ai, systemPrompt, userPrompt);
@@ -2419,13 +2634,15 @@
           { id: uid("rm"), horizon: "90 jours", text: "Faire le bilan chiffré à 90 jours et décider d'amplifier ou d'ajuster le modèle", done: false }
         ];
 
-        const consensusScore = computeConsensusScore(agreements, divergences, voteCounts);
+        const isLocalOnly = sourceBannerText.indexOf("aucune IA distante") !== -1;
+        // Aucune IA distante = aucun consensus : on n'invente jamais de pourcentage
+        const consensusScore = isLocalOnly ? null : computeConsensusScore(agreements, divergences, voteCounts);
 
         return {
           id: uid("ses"),
           createdAt: new Date().toISOString(),
           mode,
-          isLocalOnly: sourceBannerText.indexOf("aucune IA distante") !== -1,
+          isLocalOnly,
           sourceBannerText,
           entries,
           agreements,
@@ -2466,17 +2683,358 @@
         return "Option A : " + options[0];
       }
 
+      /* =====================================================================
+         TRANSPARENCE : qui a réellement répondu, qui a échoué, et pourquoi
+         ===================================================================== */
+      function getRealResponderIds(session) {
+        const ids = [];
+        ((session && session.entries) || []).forEach(e => {
+          if (e && e.aiId && e.aiId !== "local_method" && ids.indexOf(e.aiId) === -1) ids.push(e.aiId);
+        });
+        return ids;
+      }
+
+      function getRealResponderCount(session) {
+        return getRealResponderIds(session).length;
+      }
+
+      function isConsensusPossible(session) {
+        return getRealResponderCount(session) >= 2;
+      }
+
+      function getConsensusImpossibleMessage(session) {
+        const n = getRealResponderCount(session);
+        return n === 0
+          ? "Consensus impossible : aucune IA distante n'a répondu"
+          : "Consensus impossible : 1 seule IA a répondu";
+      }
+
+      /* Libellé honnête du consensus (jamais de pourcentage inventé) */
+      function getConsensusLabel(session) {
+        if (!isConsensusPossible(session)) return getConsensusImpossibleMessage(session);
+        if (session.synthesisFailed || typeof session.consensusScore !== "number") {
+          return "Consensus indisponible : la synthèse automatique n'a pas abouti";
+        }
+        return session.consensusScore + " % (" + getConsensusVerdict(session.consensusScore) + ")";
+      }
+
+      function hasNumericConsensus(session) {
+        return isConsensusPossible(session) && !session.synthesisFailed && typeof session.consensusScore === "number";
+      }
+
+      function getSectionTitles(session) {
+        if (!isConsensusPossible(session)) {
+          return {
+            agreements: "Points clés proposés",
+            agreementsSub: "Pistes avancées par une seule source : elles n'ont pas été confrontées à d'autres avis.",
+            divergences: "Arbitrages à trancher",
+            divergencesSub: "Choix qui reviennent à vous, faute de débat entre plusieurs IA."
+          };
+        }
+        return {
+          agreements: "Points d'accord unanimes",
+          agreementsSub: "Actions sûres à lancer sans tarder.",
+          divergences: "Points de divergence",
+          divergencesSub: "Arbitrages stratégiques où c'est à vous de décider."
+        };
+      }
+
+      function ratioSentence(n, total) {
+        if (n === 0) return "0 IA sur " + total + " n'a répondu";
+        if (n === 1) return "1 IA sur " + total + " a répondu";
+        return n + " IA sur " + total + " ont répondu";
+      }
+
+      /* Texte du bandeau de transparence : ratio réel + absentes + avertissements */
+      function getTransparencyText(session) {
+        if (!session) return "";
+        if (!Array.isArray(session.requestedAIs) || !session.requestedAIs.length) return session.sourceBannerText || "";
+        const names = {};
+        session.requestedAIs.forEach(a => { names[a.id] = a.name; });
+        const respondedIds = getRealResponderIds(session);
+        const parts = [ratioSentence(respondedIds.length, session.requestedAIs.length) +
+          (respondedIds.length ? " (" + respondedIds.map(id => names[id] || id).join(", ") + ")" : "")];
+        const failures = Array.isArray(session.failures) ? session.failures : [];
+        if (failures.length) {
+          parts.push("Absentes : " + failures.map(f => f.name + (f.status ? " (HTTP " + f.status + ")" : " (" + String(f.message || "échec").slice(0, 40) + ")") + (f.turn > 1 ? " au tour " + f.turn : "")).join(", "));
+        }
+        if (session.isLocalOnly) parts.push("Atelier méthodologique local affiché à la place : aucune IA distante n'a répondu");
+        if (session.synthesisFailed) parts.push("La synthèse automatique n'a pas abouti : les listes ci-dessous sont un canevas méthodologique générique, pas l'avis du conseil");
+        if (session.actionsPadded) parts.push("Actions complétées par des repères méthodologiques génériques pour atteindre 3 actions minimum");
+        return parts.join(" · ");
+      }
+
+      /* =====================================================================
+         DENSITÉ DU PLAN D'ACTION : 3 à 5 actions P1, P2, P3… → tableau, matrice, feuille de route
+         ===================================================================== */
+      const HORIZON_ORDER = ["7 jours", "30 jours", "90 jours"];
+
+      function normalizeHorizon(h) {
+        const t = String(h || "");
+        if (/(^|\D)7(\D|$)|semaine/i.test(t)) return "7 jours";
+        if (/90|3 mois|trimestre/i.test(t)) return "90 jours";
+        return "30 jours";
+      }
+
+      function normalizeActions(raw) {
+        if (!Array.isArray(raw)) return [];
+        const seen = {};
+        const list = [];
+        raw.forEach((a, idx) => {
+          if (!a) return;
+          const o = typeof a === "string" ? { action: a } : a;
+          const action = String(o.action || o.title || "").trim();
+          if (!action) return;
+          const key = action.toLowerCase().replace(/[^a-z0-9à-ÿ]+/g, " ").trim().slice(0, 60);
+          if (seen[key]) return;
+          seen[key] = true;
+          const pn = parseInt(String(o.priority == null ? "" : o.priority).replace(/\D/g, ""), 10);
+          list.push({
+            _order: idx,
+            _prio: pn >= 1 ? pn : 99,
+            action,
+            budget: String(o.budget || "À chiffrer").trim(),
+            risk: String(o.risk || "À identifier").trim(),
+            firstStep: String(o.firstStep || o.first_step || "Définir le premier geste concret dès demain matin.").trim()
+          });
+        });
+        list.sort((x, y) => (x._prio - y._prio) || (x._order - y._order));
+        return list.slice(0, 6).map((a, i) => ({ priority: i + 1, action: a.action, budget: a.budget, risk: a.risk, firstStep: a.firstStep }));
+      }
+
+      function shortenTitle(text, max) {
+        const t = String(text || "").trim();
+        return t.length > max ? t.slice(0, max - 1).trim() + "…" : t;
+      }
+
+      function buildMatrixFromActions(actions, rawMatrix) {
+        const raw = Array.isArray(rawMatrix) ? rawMatrix : [];
+        return actions.map((a, i) => {
+          const r = raw.find(m => m && Number(m.num) === i + 1) || raw[i] || {};
+          const effort = Math.max(8, Math.min(92, Number(r.effort) || (25 + i * 12)));
+          const impact = Math.max(8, Math.min(92, Number(r.impact) || (90 - i * 9)));
+          return {
+            id: "m" + (i + 1),
+            num: i + 1,
+            title: String(r.title || shortenTitle(a.action, 60)),
+            effort,
+            impact,
+            quadrant: classifyQuadrant(effort, impact),
+            detail: String(r.detail || a.firstStep || "")
+          };
+        });
+      }
+
+      function buildRoadmapFromActions(actions, rawRoadmap) {
+        const items = (Array.isArray(rawRoadmap) ? rawRoadmap : [])
+          .map(it => {
+            const text = String(it && typeof it === "object" ? (it.text || it.action || "") : (it || "")).trim();
+            return { id: uid("rm"), horizon: normalizeHorizon(it && it.horizon), text, done: false };
+          })
+          .filter(x => x.text);
+        const slotByIndex = ["7 jours", "30 jours", "90 jours", "30 jours", "90 jours", "90 jours"];
+        actions.forEach((a, i) => {
+          const tag = "P" + a.priority;
+          const covered = items.some(it => new RegExp("(^|\\W)" + tag + "(\\D|$)").test(it.text) || it.text.toLowerCase().indexOf(a.action.toLowerCase().slice(0, 28)) !== -1);
+          if (!covered) {
+            const horizon = slotByIndex[i] || "90 jours";
+            items.push({ id: uid("rm"), horizon, text: tag + " — " + (horizon === "7 jours" ? a.firstStep : a.action), done: false });
+          }
+        });
+        HORIZON_ORDER.forEach((h, hi) => {
+          if (!items.some(it => it.horizon === h) && actions.length) {
+            const a = actions[Math.min(hi, actions.length - 1)];
+            items.push({ id: uid("rm"), horizon: h, text: "P" + a.priority + " — " + (hi === 0 ? a.firstStep : a.action), done: false });
+          }
+        });
+        return items.map((it, i) => ({ it, i }))
+          .sort((x, y) => (HORIZON_ORDER.indexOf(x.it.horizon) - HORIZON_ORDER.indexOf(y.it.horizon)) || (x.i - y.i))
+          .map(x => x.it);
+      }
+
+      /* Garantit au moins 3 actions distinctes qui alimentent tableau + matrice + feuille de route */
+      function ensureActionDensity(parsed, fallbackActions) {
+        let actions = normalizeActions(parsed && parsed.actions);
+        let padded = 0;
+        if (actions.length < 3) {
+          (fallbackActions || []).forEach(fa => {
+            if (actions.length >= 3) return;
+            if (!actions.some(a => a.action === fa.action)) {
+              actions.push(Object.assign({}, fa, { action: fa.action + " (repère méthodologique générique)" }));
+              padded++;
+            }
+          });
+          actions = actions.map((a, i) => Object.assign({}, a, { priority: i + 1 }));
+        }
+        return {
+          actions,
+          padded,
+          matrixPoints: buildMatrixFromActions(actions, parsed && parsed.matrixPoints),
+          roadmap: buildRoadmapFromActions(actions, parsed && parsed.roadmap)
+        };
+      }
+
+      function buildSynthesisPrompt(mode, contextPrompt, transcriptDigest, responderCount) {
+        const example = '{"consensusScore":72,"agreements":["...","..."],"divergences":["...","..."],"blindSpots":["Administratif : ...","Trésorerie : ...","Charge mentale : ..."],' +
+          '"actions":[{"priority":1,"action":"...","budget":"...","risk":"...","firstStep":"..."},{"priority":2,"action":"...","budget":"...","risk":"...","firstStep":"..."},{"priority":3,"action":"...","budget":"...","risk":"...","firstStep":"..."},{"priority":4,"action":"...","budget":"...","risk":"...","firstStep":"..."}],' +
+          '"matrixPoints":[{"num":1,"title":"...","effort":25,"impact":85,"detail":"..."},{"num":2,"title":"...","effort":40,"impact":75,"detail":"..."},{"num":3,"title":"...","effort":60,"impact":70,"detail":"..."},{"num":4,"title":"...","effort":30,"impact":40,"detail":"..."}],' +
+          '"roadmap":[{"horizon":"7 jours","text":"P1 — ..."},{"horizon":"30 jours","text":"P2 — ..."},{"horizon":"30 jours","text":"P3 — ..."},{"horizon":"90 jours","text":"P4 — ..."}]' +
+          (mode === "jury" ? ',"juryQuestions":["Q1","Q2","Q3","Q4","Q5"]' : "") + "}";
+        const rules = "\n\nRÈGLES OBLIGATOIRES :\n" +
+          "1) « actions » contient entre 3 et 5 actions concrètes et DISTINCTES, numérotées priority 1, 2, 3… (P1, P2, P3…), chacune avec action, budget, risk et firstStep tous renseignés et adaptés aux 3 curseurs de réalisme.\n" +
+          "2) « matrixPoints » contient EXACTEMENT un point par action (num = priority, titre court identique à l'action), avec effort et impact entre 8 et 92.\n" +
+          "3) « roadmap » rattache CHAQUE action à un horizon (« 7 jours », « 30 jours » ou « 90 jours ») en commençant le texte par « P1 — », « P2 — »… ; au moins un élément par horizon.\n" +
+          "4) Aucun texte en dehors du JSON." +
+          (responderCount < 2
+            ? "\n5) UNE SEULE IA A RÉPONDU : ne simule aucun accord ni consensus et n'inclus pas consensusScore. « agreements » = points clés proposés par cette IA ; « divergences » = arbitrages que l'utilisateur doit trancher lui-même."
+            : "");
+        return contextPrompt + "\n\nTRANSCRIPTION DU CONSEIL :\n" + transcriptDigest +
+          "\n\nEn tant que greffier synthétisant fidèlement ces échanges, retourne UNIQUEMENT un objet JSON valide (sans texte autour) au format exact :\n" + example + rules;
+      }
+
+      /* Synthèse structurée par Octet (greffier). Retourne true si une synthèse réelle a été appliquée. */
+      async function runSynthesis(project, session, contextPrompt, candidateAIs) {
+        const mode = session.mode;
+        const responders = getRealResponderCount(session);
+        const digest = session.entries.filter(e => e.aiId !== "local_method")
+          .map(e => e.speaker + " (" + e.modelBadge + ") : " + e.text).join("\n\n");
+        const basePrompt = buildSynthesisPrompt(mode, contextPrompt, digest, responders);
+        const synthSys = "Tu produis uniquement du JSON strict et fidèle en français.";
+        const synthOpts = { maxTokens: 4000, timeoutMs: 70000 };
+        let parsed = null;
+        let lastErr = null;
+
+        for (const ai of (candidateAIs || []).slice(0, 2)) {
+          try {
+            const r = await invokeSingleAI(ai, synthSys, basePrompt, synthOpts);
+            parsed = parseJsonFromAI(r.text);
+            if (parsed && normalizeActions(parsed.actions).length < 3) {
+              const n = normalizeActions(parsed.actions).length;
+              const retry = await invokeSingleAI(ai, synthSys, basePrompt +
+                "\n\nATTENTION : ta réponse précédente ne contenait que " + n + " action(s) exploitable(s). Recommence et fournis 4 à 5 actions concrètes et distinctes (P1 à P5), avec un point de matrice et un élément de feuille de route par action.", synthOpts);
+              const parsed2 = parseJsonFromAI(retry.text);
+              if (parsed2 && normalizeActions(parsed2.actions).length >= n) parsed = parsed2;
+            }
+            if (parsed) break;
+            lastErr = new Error("Réponse de synthèse sans JSON exploitable (" + ai.name + ")");
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+
+        if (!parsed) {
+          if (!session.synthesisDone) {
+            session.synthesisFailed = true;
+            session.synthesisError = describeAIError(lastErr).message;
+            session.consensusScore = null;
+          }
+          return false;
+        }
+
+        if (Array.isArray(parsed.agreements) && parsed.agreements.length) session.agreements = parsed.agreements.slice(0, 6).map(String);
+        if (Array.isArray(parsed.divergences) && parsed.divergences.length) session.divergences = parsed.divergences.slice(0, 6).map(String);
+        if (Array.isArray(parsed.blindSpots) && parsed.blindSpots.length) session.blindSpots = parsed.blindSpots.slice(0, 6).map(String);
+
+        const dens = ensureActionDensity(parsed, session.defaultActions || session.actions);
+        session.actions = dens.actions;
+        session.matrixPoints = dens.matrixPoints;
+        session.roadmap = dens.roadmap;
+        session.actionsPadded = dens.padded > 0;
+
+        if (mode === "jury" && Array.isArray(parsed.juryQuestions) && parsed.juryQuestions.length >= 3) {
+          session.juryQuestions = parsed.juryQuestions.slice(0, 5).map((q, idx) => ({
+            id: "jq_" + idx,
+            question: String(q),
+            answer: "",
+            feedback: ""
+          }));
+        }
+
+        if (responders < 2) {
+          session.consensusScore = null;
+        } else if (typeof parsed.consensusScore === "number" && !Number.isNaN(parsed.consensusScore)) {
+          session.consensusScore = Math.max(0, Math.min(100, Math.round(parsed.consensusScore)));
+        } else {
+          session.consensusScore = computeConsensusScore(session.agreements, session.divergences, session.voteCounts);
+        }
+        session.synthesisDone = true;
+        session.synthesisFailed = false;
+        session.synthesisError = "";
+        return true;
+      }
+
+      /* =====================================================================
+         APPELS MULTI-IA : Promise.allSettled, aucune erreur avalée
+         ===================================================================== */
+      function getModelForFailure(ai) {
+        const k = state.apiKeys || {};
+        return (k.openrouter && k.openrouter.trim()) ? ai.openRouterModel : (ai.openRouterFree || ai.openRouterModel);
+      }
+
+      function makeFailureRecord(ai, err, turn, suffix, color) {
+        const d = describeAIError(err);
+        return {
+          aiId: ai.id,
+          name: ai.name,
+          model: getModelForFailure(ai),
+          turn,
+          suffix: suffix || "",
+          color: color || null,
+          status: d.status,
+          message: d.message
+        };
+      }
+
+      /* Interroge TOUTES les IA données en parallèle ; chaque IA a son propre résultat (ok ou erreur). */
+      async function runAIRound(ais, systemPrompt, userPrompt, opts) {
+        ais.forEach(ai => { state.aiRuntimeStatus[ai.id] = "thinking"; });
+        renderRoundtableSVG();
+        const settled = await Promise.allSettled(ais.map(async ai => {
+          try {
+            const res = await invokeSingleAI(ai, systemPrompt, userPrompt, opts);
+            state.aiRuntimeStatus[ai.id] = "done";
+            renderRoundtableSVG();
+            return res;
+          } catch (err) {
+            state.aiRuntimeStatus[ai.id] = "error";
+            renderRoundtableSVG();
+            throw err;
+          }
+        }));
+        return settled.map((r, i) => r.status === "fulfilled"
+          ? { ai: ais[i], ok: true, res: r.value }
+          : { ai: ais[i], ok: false, err: r.reason });
+      }
+
+      function makeEntry(ai, res, turn, suffix, color, vote) {
+        return {
+          id: uid("msg"),
+          turn,
+          aiId: ai.id,
+          speaker: ai.name + (suffix || ""),
+          modelBadge: res.modelUsed,
+          sourceLabel: res.sourceLabel,
+          color: color || ai.color,
+          vote: vote || null,
+          text: res.text
+        };
+      }
+
+      function tallyVotes(entries) {
+        const counts = {};
+        entries.forEach(e => { if (e.vote) counts[e.vote] = (counts[e.vote] || 0) + 1; });
+        return Object.keys(counts).length ? counts : null;
+      }
+
       async function runLiveCouncilSession(project, mode, extraInstruction) {
         const selectedAIs = project.selectedAIs.map(getAIById).filter(Boolean);
         const mediaNotes = state.attachedMedia && state.attachedMedia.notes ? state.attachedMedia.notes : "";
         const contextPrompt = buildProjectContextPrompt(project, mediaNotes);
         const sysPrompt = getNaturalSystemPrompt();
         const entries = [];
-        const voteCounts = {};
-        let successCount = 0;
-
-        selectedAIs.forEach(ai => { state.aiRuntimeStatus[ai.id] = "thinking"; });
-        renderRoundtableSVG();
+        const failures = [];
+        const retryContext = { sys: sysPrompt, prompts: {} };
+        const requestedAIs = selectedAIs.map(ai => ({ id: ai.id, name: ai.name }));
 
         const validOptions = (project.options || []).map(o => (o || "").trim()).filter(Boolean);
 
@@ -2497,150 +3055,133 @@
         if (extraInstruction) {
           tour1Instruction += "\n\nConsigne prioritaire de l'utilisateur : " + extraInstruction;
         }
+        const tour1Prompt = contextPrompt + "\n\n" + tour1Instruction;
+        retryContext.prompts["1"] = tour1Prompt;
 
-        const t1Results = await Promise.all(selectedAIs.map(async (ai) => {
-          try {
-            const res = await invokeSingleAI(ai, sysPrompt, contextPrompt + "\n\n" + tour1Instruction);
-            state.aiRuntimeStatus[ai.id] = "done";
-            renderRoundtableSVG();
-            return { ai, ok: true, res };
-          } catch (err) {
-            state.aiRuntimeStatus[ai.id] = "error";
-            renderRoundtableSVG();
-            return { ai, ok: false, err };
-          }
-        }));
+        const t1Results = await runAIRound(selectedAIs, sysPrompt, tour1Prompt);
 
         for (const r of t1Results) {
           if (r.ok) {
-            successCount++;
             let vote = null;
             if (mode === "arbitrage" && validOptions.length >= 2) {
               vote = extractVoteFromText(r.res.text, validOptions);
-              voteCounts[vote] = (voteCounts[vote] || 0) + 1;
             }
-            entries.push({
-              id: uid("msg"),
-              turn: 1,
-              aiId: r.ai.id,
-              speaker: r.ai.name,
-              modelBadge: r.res.modelUsed,
-              sourceLabel: r.res.sourceLabel,
-              color: r.ai.color,
-              vote,
-              text: r.res.text
-            });
+            entries.push(makeEntry(r.ai, r.res, 1, "", null, vote));
+          } else {
+            failures.push(makeFailureRecord(r.ai, r.err, 1, "", null));
           }
         }
+        const successCount = entries.length;
 
-        // Si aucune IA n'a pu répondre : bascule honnête vers Atelier Guidé Hors-Ligne
+        // Si aucune IA n'a pu répondre : bascule honnête vers Atelier Guidé Hors-Ligne (erreurs conservées et affichées)
         if (successCount === 0) {
           selectedAIs.forEach(ai => { state.aiRuntimeStatus[ai.id] = "offline"; });
           renderRoundtableSVG();
-          return buildLocalMethodologyAnalysis(project, mode, extraInstruction);
+          const local = buildLocalMethodologyAnalysis(project, mode, extraInstruction);
+          local.requestedAIs = requestedAIs;
+          local.failures = failures;
+          local.retryContext = retryContext;
+          return local;
         }
 
         // Tour 2 (Confrontation) pour le mode Réflexion Longue
         if (mode === "long" && entries.length >= 2) {
           const t1Digest = entries.map(e => "[" + e.speaker + " (" + e.modelBadge + ")] :\n" + e.text).join("\n\n---\n\n");
           const activeResponders = t1Results.filter(r => r.ok).map(r => r.ai);
-          activeResponders.forEach(ai => { state.aiRuntimeStatus[ai.id] = "thinking"; });
-          renderRoundtableSVG();
-
-          const t2Results = await Promise.all(activeResponders.map(async (ai) => {
-            const t2Prompt = contextPrompt + "\n\nVoici les analyses du Tour 1 des autres participantes :\n" + t1Digest +
-              "\n\nTOUR 2 (Confrontation) : dis précisément avec qui tu es d'accord, avec qui tu es en désaccord et pourquoi, puis affine la stratégie concrète.";
-            try {
-              const res = await invokeSingleAI(ai, sysPrompt, t2Prompt);
-              state.aiRuntimeStatus[ai.id] = "done";
-              renderRoundtableSVG();
-              return { ai, ok: true, res };
-            } catch (err) {
-              state.aiRuntimeStatus[ai.id] = "error";
-              renderRoundtableSVG();
-              return { ai, ok: false, err };
-            }
-          }));
-
+          const t2Prompt = contextPrompt + "\n\nVoici les analyses du Tour 1 des autres participantes :\n" + t1Digest +
+            "\n\nTOUR 2 (Confrontation) : dis précisément avec qui tu es d'accord, avec qui tu es en désaccord et pourquoi, puis affine la stratégie concrète.";
+          retryContext.prompts["2"] = t2Prompt;
+          const suffix2 = " (Tour 2 — Confrontation)";
+          const t2Results = await runAIRound(activeResponders, sysPrompt, t2Prompt);
           for (const r of t2Results) {
-            if (r.ok) {
-              entries.push({
-                id: uid("msg"),
-                turn: 2,
-                aiId: r.ai.id,
-                speaker: r.ai.name + " (Tour 2 — Confrontation)",
-                modelBadge: r.res.modelUsed,
-                sourceLabel: r.res.sourceLabel,
-                color: r.ai.color,
-                text: r.res.text
-              });
-            }
+            if (r.ok) entries.push(makeEntry(r.ai, r.res, 2, suffix2, null, null));
+            else failures.push(makeFailureRecord(r.ai, r.err, 2, suffix2, null));
           }
         }
-
-        // Synthèse structurée par la première IA qui a répondu (Octet Greffier)
-        const synthesizerAI = t1Results.find(r => r.ok).ai;
-        const transcriptDigest = entries.map(e => e.speaker + " (" + e.modelBadge + ") : " + e.text).join("\n\n");
-        const synthPrompt = contextPrompt + "\n\nTRANSCRIPTION DU CONSEIL :\n" + transcriptDigest +
-          "\n\nEn tant que greffier synthétisant fidèlement ces échanges, retourne UNIQUEMENT un objet JSON valide (sans texte autour) au format exact :\n" +
-          '{"consensusScore":72,"agreements":["...","..."],"divergences":["...","..."],"blindSpots":["Administratif : ...","Trésorerie : ...","Charge mentale : ..."],"actions":[{"priority":1,"action":"...","budget":"...","risk":"...","firstStep":"..."}],"matrixPoints":[{"num":1,"title":"...","effort":25,"impact":85,"quadrant":"Gains rapides","detail":"..."}],"roadmap":[{"horizon":"7 jours","text":"..."},{"horizon":"30 jours","text":"..."},{"horizon":"90 jours","text":"..."}]' +
-          (mode === "jury" ? ',"juryQuestions":["Q1","Q2","Q3","Q4","Q5"]' : "") + "}";
 
         const baseSession = buildStructuredSynthesisObject(
           project,
           mode,
           entries,
-          "Séance réelle avec " + successCount + " IA connectée(s) — chaque prise de parole affiche son modèle exact.",
+          "Séance réelle : " + ratioSentence(successCount, selectedAIs.length) + ".",
           mode === "jury" ? buildJuryQuestionsLocal(project.juryRole || "Banquier", project.identity.name || project.name, project.sliders) : null,
-          Object.keys(voteCounts).length ? voteCounts : null
+          tallyVotes(entries)
         );
+        baseSession.requestedAIs = requestedAIs;
+        baseSession.failures = failures;
+        baseSession.retryContext = retryContext;
+        baseSession.defaultActions = baseSession.actions.map(a => Object.assign({}, a));
 
-        try {
-          const synthRes = await invokeSingleAI(synthesizerAI, "Tu produis uniquement du JSON strict et fidèle en français.", synthPrompt);
-          const parsed = parseJsonFromAI(synthRes.text);
-          if (parsed) {
-            if (Array.isArray(parsed.agreements) && parsed.agreements.length) baseSession.agreements = parsed.agreements.slice(0, 6);
-            if (Array.isArray(parsed.divergences) && parsed.divergences.length) baseSession.divergences = parsed.divergences.slice(0, 6);
-            if (Array.isArray(parsed.blindSpots) && parsed.blindSpots.length) baseSession.blindSpots = parsed.blindSpots.slice(0, 6);
-            if (Array.isArray(parsed.actions) && parsed.actions.length) baseSession.actions = parsed.actions.slice(0, 6);
-            if (Array.isArray(parsed.matrixPoints) && parsed.matrixPoints.length) {
-              baseSession.matrixPoints = parsed.matrixPoints.slice(0, 7).map((pt, i) => ({
-                id: "m" + (i + 1),
-                num: pt.num || i + 1,
-                title: pt.title || "Action " + (i + 1),
-                effort: Math.max(8, Math.min(92, Number(pt.effort) || 50)),
-                impact: Math.max(8, Math.min(92, Number(pt.impact) || 50)),
-                quadrant: pt.quadrant || classifyQuadrant(Number(pt.effort) || 50, Number(pt.impact) || 50),
-                detail: pt.detail || ""
-              }));
-            }
-            if (Array.isArray(parsed.roadmap) && parsed.roadmap.length) {
-              baseSession.roadmap = parsed.roadmap.slice(0, 8).map(item => ({
-                id: uid("rm"),
-                horizon: item.horizon || "30 jours",
-                text: item.text || String(item),
-                done: false
-              }));
-            }
-            if (mode === "jury" && Array.isArray(parsed.juryQuestions) && parsed.juryQuestions.length >= 3) {
-              baseSession.juryQuestions = parsed.juryQuestions.slice(0, 5).map((q, idx) => ({
-                id: "jq_" + idx,
-                question: String(q),
-                answer: "",
-                feedback: ""
-              }));
-            }
-            if (typeof parsed.consensusScore === "number" && !Number.isNaN(parsed.consensusScore)) {
-              baseSession.consensusScore = Math.max(0, Math.min(100, Math.round(parsed.consensusScore)));
-            } else {
-              baseSession.consensusScore = computeConsensusScore(baseSession.agreements, baseSession.divergences, baseSession.voteCounts);
-            }
-          }
-        } catch (e) {
-          // Conserve la consolidation de secours basée sur les réponses réelles déjà reçues
+        await runSynthesis(project, baseSession, contextPrompt, t1Results.filter(r => r.ok).map(r => r.ai));
+        delete baseSession.defaultActions;
+        return baseSession;
+      }
+
+      /* Relance UNIQUEMENT les IA en échec (une seule via sa clé, ou toutes), puis met à jour la synthèse */
+      async function retryFailedAIs(keys) {
+        const s = getActiveSession();
+        const p = getActiveProject();
+        if (!s || state.isRunning || !Array.isArray(s.failures) || !s.failures.length) return;
+        const ctx = s.retryContext || {};
+        const wanted = (k) => !keys || keys.indexOf(k) !== -1;
+        const jobs = s.failures
+          .filter(f => wanted(f.aiId + "|" + f.turn))
+          .map(f => ({ f, ai: getAIById(f.aiId), prompt: ctx.prompts && ctx.prompts[String(f.turn)] }));
+        const runnable = jobs.filter(j => j.ai && j.prompt);
+        if (!runnable.length) {
+          showToast("Impossible de relancer : le contexte de cette séance n'est plus disponible. Relancez une séance.");
+          return;
         }
 
-        return baseSession;
+        state.isRunning = true;
+        document.getElementById("council-mode-label").textContent = "Nouvel essai des IA en échec…";
+        setOctetMood("thinking", "Je relance uniquement les IA qui n'ont pas répondu…");
+        let okCount = 0;
+        try {
+          const results = await Promise.all(runnable.map(async j => {
+            const r = await runAIRound([j.ai], ctx.sys || getNaturalSystemPrompt(), j.prompt);
+            return Object.assign({ job: j }, r[0]);
+          }));
+
+          for (const r of results) {
+            const f = r.job.f;
+            const idx = s.failures.indexOf(f);
+            if (r.ok) {
+              okCount++;
+              let vote = null;
+              if (f.turn === 1 && s.mode === "arbitrage") {
+                const opts = (p.options || []).map(o => (o || "").trim()).filter(Boolean);
+                if (opts.length >= 2) vote = extractVoteFromText(r.res.text, opts);
+              }
+              s.entries.push(makeEntry(r.ai, r.res, f.turn, f.suffix, f.color, vote));
+              if (idx !== -1) s.failures.splice(idx, 1);
+            } else if (idx !== -1) {
+              s.failures[idx] = makeFailureRecord(r.ai, r.err, f.turn, f.suffix, f.color);
+            }
+          }
+
+          if (okCount > 0) {
+            if (s.isLocalOnly) {
+              s.entries = s.entries.filter(e => e.aiId !== "local_method");
+              s.isLocalOnly = false;
+              s.synthesisDone = false;
+            }
+            s.entries = s.entries.map((e, i) => ({ e, i })).sort((a, b) => ((a.e.turn || 1) - (b.e.turn || 1)) || (a.i - b.i)).map(x => x.e);
+            s.voteCounts = tallyVotes(s.entries);
+            showToast("Mise à jour de la synthèse avec " + getRealResponderCount(s) + " IA…");
+            const mediaNotes = state.attachedMedia && state.attachedMedia.notes ? state.attachedMedia.notes : "";
+            const responders = getRealResponderIds(s).map(getAIById).filter(Boolean);
+            await runSynthesis(p, s, buildProjectContextPrompt(p, mediaNotes), responders);
+          }
+          saveProjects();
+          renderActiveSession();
+          const left = s.failures.length;
+          showToast(okCount + " IA relancée(s) avec succès" + (left ? " · " + left + " toujours en échec (détails dans les cartes rouges)." : "."));
+        } finally {
+          state.isRunning = false;
+          document.getElementById("council-mode-label").textContent = "Séance enregistrée";
+          renderRoundtableSVG();
+        }
       }
 
       function classifyQuadrant(effort, impact) {
@@ -3117,6 +3658,14 @@
           .trim();
       }
 
+      /* Précise explicitement qui a participé quand moins de 2 IA ont répondu */
+      function getParticipationNotice(session) {
+        const ids = getRealResponderIds(session);
+        if (!ids.length) return "ATTENTION : aucune IA distante n'a participé (analyse méthodologique locale) : ces pistes n'ont été confrontées à aucun autre avis.";
+        const ai = getAIById(ids[0]);
+        return "ATTENTION : une seule IA (" + (ai ? ai.name : ids[0]) + ") a participé à cette séance : ces pistes n'ont pas été confrontées à d'autres avis.";
+      }
+
       function buildCleanTextExport(project, session) {
         if (!session) return "";
         const sl = project.sliders || {};
@@ -3125,13 +3674,13 @@
           "Projet : " + (project.identity.name || project.name),
           "Date : " + new Date(session.createdAt).toLocaleDateString("fr-FR"),
           "Curseurs : Budget " + sl.budget + " | Temps " + sl.time + " | Aisance " + sl.tech,
-          "Score de consensus : " + session.consensusScore + " % (" + getConsensusVerdict(session.consensusScore) + ")",
-          "Origine : " + session.sourceBannerText,
+          (hasNumericConsensus(session) ? "Score de consensus : " : "") + getConsensusLabel(session),
+          "Origine : " + getTransparencyText(session),
           "",
-          "POINTS D'ACCORD UNANIMES",
+          getSectionTitles(session).agreements.toUpperCase(),
           ...session.agreements.map(a => "- " + stripMarkdownForCleanText(a)),
           "",
-          "POINTS DE DIVERGENCE (À TRANCHER)",
+          getSectionTitles(session).divergences.toUpperCase() + (isConsensusPossible(session) ? " (À TRANCHER)" : ""),
           ...session.divergences.map(d => "- " + stripMarkdownForCleanText(d)),
           "",
           "BOÎTE À ANGLES MORTS D'OCTET",
@@ -3155,13 +3704,13 @@
           "- **Date :** " + new Date(session.createdAt).toLocaleString("fr-FR"),
           "- **Mode :** " + session.mode,
           "- **Budget :** " + sl.budget + " · **Temps :** " + sl.time + " · **Aisance :** " + sl.tech,
-          "- **Consensus :** " + session.consensusScore + " % — *" + getConsensusVerdict(session.consensusScore) + "*",
-          "- **Transparence :** " + session.sourceBannerText,
+          "- **Consensus :** " + getConsensusLabel(session),
+          "- **Transparence :** " + getTransparencyText(session),
           "",
-          "## Points d'accord unanimes",
+          "## " + getSectionTitles(session).agreements,
           ...session.agreements.map(a => "- " + a),
           "",
-          "## Points de divergence",
+          "## " + getSectionTitles(session).divergences,
           ...session.divergences.map(d => "- " + d),
           "",
           "## Boîte à Angles Morts d'Octet",
@@ -3201,7 +3750,10 @@
           "- Temps hebdomadaire : " + sl.time,
           "- Aisance technique : " + sl.tech,
           "",
-          "3. DÉCISIONS VALIDÉES PAR LE CONSEIL (CONSENSUS " + session.consensusScore + " %)",
+          hasNumericConsensus(session)
+            ? "3. DÉCISIONS VALIDÉES PAR LE CONSEIL (CONSENSUS " + session.consensusScore + " %)"
+            : (isConsensusPossible(session) ? "3. DÉCISIONS RETENUES PAR LE CONSEIL" : "3. POINTS CLÉS PROPOSÉS"),
+          ...(isConsensusPossible(session) ? [] : [getParticipationNotice(session)]),
           ...session.agreements.map((a, i) => (i + 1) + ". " + stripMarkdownForCleanText(a)),
           "",
           "4. ANGLES MORTS À SÉCURISER",
@@ -3219,9 +3771,9 @@
         const firstAction = session.actions[0] ? session.actions[0].firstStep : "Lancer les premiers tests terrain.";
         const lines = [
           "📌 Bilan « A réflexion I » — " + (project.identity.name || project.name),
-          "Consensus : " + session.consensusScore + " % (" + getConsensusVerdict(session.consensusScore) + ")",
+          (hasNumericConsensus(session) ? "Consensus : " : "") + getConsensusLabel(session),
           "Cadre : " + project.sliders.budget + " · " + project.sliders.time,
-          "✅ Priorité n°1 : " + stripMarkdownForCleanText(session.agreements[0] || "Valider l'offre sur le terrain"),
+          (isConsensusPossible(session) ? "✅ Priorité n°1 : " : "✅ Piste proposée (non confrontée) : ") + stripMarkdownForCleanText(session.agreements[0] || "Valider l'offre sur le terrain"),
           "⚡ Point à arbitrer : " + stripMarkdownForCleanText(session.divergences[0] || "Rythme de lancement"),
           "🔎 Vigilance : " + stripMarkdownForCleanText(session.blindSpots[0] || "Cadre administratif et trésorerie"),
           "🚀 Dès demain matin : " + stripMarkdownForCleanText(firstAction),
@@ -3484,7 +4036,8 @@
 
         const banner = document.getElementById("honesty-source-banner");
         banner.hidden = false;
-        banner.innerHTML = "<strong>Transparence :</strong> " + escapeHtml(s.sourceBannerText);
+        banner.innerHTML = "<strong>Transparence :</strong> " + escapeHtml(getTransparencyText(s));
+        renderFailureCards(s);
 
         document.getElementById("session-timestamp").textContent =
           "Séance du " + new Date(s.createdAt).toLocaleString("fr-FR") + " · Mode : " + s.mode;
@@ -3543,21 +4096,30 @@
               '<button type="button" class="btn btn-sm audio-btn" data-listen-entry="' + idx + '">🔊 Écouter</button>' +
             '</div>' +
             (entry.vote ? '<p style="margin:0 0 8px; font-weight:700; color:var(--accent);">Vote exprimé : ' + escapeHtml(entry.vote) + '</p>' : '') +
-            '<div class="ai-response-body">' + escapeHtml(entry.text) + '</div>' +
+            '<div class="ai-response-body md-body">' + renderMarkdownToHtml(entry.text) + '</div>' +
           '</article>'
         ).join("");
 
         tList.querySelectorAll("[data-listen-entry]").forEach(btn => {
           btn.addEventListener("click", () => {
             const e = s.entries[Number(btn.getAttribute("data-listen-entry"))];
-            if (e) toggleAudioPlayback(btn, e.speaker + ". " + e.text);
+            if (e) toggleAudioPlayback(btn, e.speaker + ". " + stripMarkdownForCleanText(e.text));
           });
         });
 
-        // Consensus + Humeur Octet
-        updateConsensusGauge(s.consensusScore);
+        // Consensus + Humeur Octet (aucun pourcentage inventé si moins de 2 IA ont répondu)
+        updateConsensusGauge(hasNumericConsensus(s) ? s.consensusScore : null, hasNumericConsensus(s) ? "" : getConsensusLabel(s));
+        const titles = getSectionTitles(s);
+        document.getElementById("title-agreements").textContent = (isConsensusPossible(s) ? "✓ " : "💡 ") + titles.agreements;
+        document.getElementById("sub-agreements").textContent = titles.agreementsSub;
+        document.getElementById("title-divergences").textContent = "⚡ " + titles.divergences;
+        document.getElementById("sub-divergences").textContent = titles.divergencesSub;
         if (!state.isRunning) {
-          if (s.consensusScore >= 75) {
+          if (!hasNumericConsensus(s)) {
+            setOctetMood("idle", isConsensusPossible(s)
+              ? "Synthèse prête, mais la synthèse automatique a échoué : vérifiez le bandeau de transparence."
+              : "Une seule voix s'est exprimée : aucun consensus n'est possible. Relancez les IA absentes pour confronter les avis.");
+          } else if (s.consensusScore >= 75) {
             setOctetMood("consensus", "La séance est synthétisée ! Le conseil converge fortement sur les premières priorités.", "💡 Piste solide validée !", "consensus");
           } else if (s.consensusScore < 55) {
             setOctetMood("tension", "Des points de divergence importants apparaissent : consultez la zone ambre pour trancher.", "⚡ Point de tension repéré !", "tension");
@@ -3567,18 +4129,18 @@
         }
 
         // Accords / Divergences / Angles Morts
-        document.getElementById("list-agreements").innerHTML = s.agreements.map(a => "<li>" + escapeHtml(a) + "</li>").join("");
-        document.getElementById("list-divergences").innerHTML = s.divergences.map(d => "<li>" + escapeHtml(d) + "</li>").join("");
-        document.getElementById("list-blindspots").innerHTML = s.blindSpots.map(b => "<li>" + escapeHtml(b) + "</li>").join("");
+        document.getElementById("list-agreements").innerHTML = s.agreements.map(a => "<li>" + renderInlineMarkdown(a) + "</li>").join("");
+        document.getElementById("list-divergences").innerHTML = s.divergences.map(d => "<li>" + renderInlineMarkdown(d) + "</li>").join("");
+        document.getElementById("list-blindspots").innerHTML = s.blindSpots.map(b => "<li>" + renderInlineMarkdown(b) + "</li>").join("");
 
         // Tableau de synthèse
         document.getElementById("action-table-body").innerHTML = s.actions.map(a =>
           "<tr>" +
             "<td class='tabular'><strong>P" + escapeHtml(a.priority) + "</strong></td>" +
-            "<td><strong>" + escapeHtml(a.action) + "</strong></td>" +
-            "<td class='tabular'>" + escapeHtml(a.budget) + "</td>" +
-            "<td>" + escapeHtml(a.risk) + "</td>" +
-            "<td>" + escapeHtml(a.firstStep) + "</td>" +
+            "<td><strong>" + renderInlineMarkdown(a.action) + "</strong></td>" +
+            "<td class='tabular'>" + renderInlineMarkdown(a.budget) + "</td>" +
+            "<td>" + renderInlineMarkdown(a.risk) + "</td>" +
+            "<td>" + renderInlineMarkdown(a.firstStep) + "</td>" +
           "</tr>"
         ).join("");
 
@@ -3602,11 +4164,51 @@
         renderRoadmap();
       }
 
-      function updateConsensusGauge(score) {
+      /* Cartes d'erreur : une carte par IA absente, motif exact (HTTP + message) + bouton Réessayer */
+      function renderFailureCards(s) {
+        const box = document.getElementById("ai-failures-box");
+        const failures = Array.isArray(s.failures) ? s.failures : [];
+        if (!failures.length) { box.hidden = true; box.innerHTML = ""; return; }
+        box.hidden = false;
+        box.innerHTML =
+          '<div class="ai-failures-head">' +
+            '<strong>' + escapeHtml(failures.length + " IA absente" + (failures.length > 1 ? "s" : "") + " — aucune réponse reçue") + '</strong>' +
+            (failures.length > 1 ? '<button type="button" class="btn btn-sm btn-primary" data-retry-all="1">↻ Réessayer toutes les IA en échec</button>' : "") +
+          '</div>' +
+          failures.map(f =>
+            '<div class="status-box err" role="alert">' +
+              '<div class="ai-failures-head">' +
+                '<strong>⚠️ ' + escapeHtml(f.name) + " n'a pas répondu" + (f.turn > 1 ? " (tour " + escapeHtml(f.turn) + ")" : "") + '</strong>' +
+                '<button type="button" class="btn btn-sm" data-retry-key="' + escapeHtml(f.aiId + "|" + f.turn) + '" aria-label="Réessayer ' + escapeHtml(f.name) + '">↻ Réessayer</button>' +
+              '</div>' +
+              '<div class="codex-muted" style="margin-top:4px;">Modèle visé : <code>' + escapeHtml(f.model) + '</code></div>' +
+              '<p class="ai-failure-detail">' + escapeHtml(f.message) + '</p>' +
+            '</div>'
+          ).join("");
+        box.querySelectorAll("[data-retry-key]").forEach(btn => {
+          btn.addEventListener("click", () => retryFailedAIs([btn.getAttribute("data-retry-key")]));
+        });
+        const all = box.querySelector("[data-retry-all]");
+        if (all) all.addEventListener("click", () => retryFailedAIs(null));
+      }
+
+      function updateConsensusGauge(score, impossibleMsg) {
         const valEl = document.getElementById("consensus-value");
         const barEl = document.getElementById("consensus-bar");
         const markerEl = document.getElementById("consensus-marker");
         const verdictEl = document.getElementById("consensus-verdict");
+        const scaleEl = document.getElementById("consensus-scale");
+        const impEl = document.getElementById("consensus-impossible");
+        const hide = !!impossibleMsg;
+        barEl.style.display = hide ? "none" : "";
+        scaleEl.style.display = hide ? "none" : "";
+        impEl.hidden = !hide;
+        impEl.textContent = hide ? impossibleMsg : "";
+        if (hide) {
+          valEl.textContent = "—";
+          barEl.setAttribute("aria-valuenow", "0");
+          return;
+        }
         if (score == null) {
           valEl.textContent = "— %";
           barEl.setAttribute("aria-valuenow", "0");
@@ -3779,19 +4381,26 @@
             const ctx = buildProjectContextPrompt(p, "");
             const digest = s.entries.slice(-4).map(e => e.speaker + " : " + e.text.slice(0, 400)).join("\n\n");
             const prompt = ctx + "\n\nÉchanges précédents :\n" + digest + "\n\nNOUVELLE CONSIGNE DE L'UTILISATEUR :\n" + userNote;
-            const results = await Promise.all(selectedAIs.map(async ai => {
-              state.aiRuntimeStatus[ai.id] = "thinking";
-              renderRoundtableSVG();
-              try {
-                const res = await invokeSingleAI(ai, getNaturalSystemPrompt(), prompt);
-                state.aiRuntimeStatus[ai.id] = "done";
-                return { ai, ok: true, res };
-              } catch (e) {
-                state.aiRuntimeStatus[ai.id] = "error";
-                return { ai, ok: false };
-              }
-            }));
+            const results = await runAIRound(selectedAIs, getNaturalSystemPrompt(), prompt);
             const okList = results.filter(r => r.ok);
+            const suffix = kind === "crashtest" ? " — 😈 Crash-Test" : " — Réaction";
+            const crashColor = kind === "crashtest" ? "#b91c1c" : null;
+            if (!s.retryContext) s.retryContext = { sys: getNaturalSystemPrompt(), prompts: {} };
+            s.retryContext.prompts[String(nextTurn)] = prompt;
+            if (!Array.isArray(s.failures)) s.failures = [];
+            results.filter(r => !r.ok).forEach(r => {
+              s.failures = s.failures.filter(f => !(f.aiId === r.ai.id && f.turn === nextTurn));
+              s.failures.push(makeFailureRecord(r.ai, r.err, nextTurn, suffix, crashColor));
+            });
+            if (!Array.isArray(s.requestedAIs) || !s.requestedAIs.length) {
+              s.requestedAIs = selectedAIs.map(ai => ({ id: ai.id, name: ai.name }));
+            }
+            if (!okList.length && getRealResponderCount(s) > 0) {
+              saveProjects();
+              renderActiveSession();
+              showToast("Aucune IA n'a répondu à ce tour : consultez les cartes d'erreur et réessayez.");
+              return;
+            }
             if (!okList.length) {
               showToast("Aucune IA distante joignable : passage sur la grille locale.");
               s.isLocalOnly = true;
@@ -3803,7 +4412,7 @@
                 id: uid("msg"),
                 turn: nextTurn,
                 aiId: r.ai.id,
-                speaker: r.ai.name + (kind === "crashtest" ? " — 😈 Crash-Test" : " — Réaction"),
+                speaker: r.ai.name + suffix,
                 modelBadge: r.res.modelUsed,
                 sourceLabel: r.res.sourceLabel,
                 color: kind === "crashtest" ? "#b91c1c" : r.ai.color,
@@ -3957,12 +4566,15 @@
         };
 
         const ai = p.selectedAIs.map(getAIById).find(Boolean);
+        let octetFailNote = "";
         if (!s.isLocalOnly && ai && (hasAnyPersonalKey() || state.relayOnline === true)) {
           try {
             const digest = s.entries.map(e => e.speaker + " : " + e.text.slice(0, 500)).join("\n\n");
             const res = await invokeSingleAI(ai, "Tu assistes Octet le greffier d'A réflexion I en français clair et concret.", prompts[action] + "\n\n" + digest);
             answerText = res.text + "\n\n(Rédigé via " + ai.name + " · " + res.modelUsed + ")";
-          } catch (e) {}
+          } catch (e) {
+            octetFailNote = "\n\n⚠️ " + ai.name + " n'a pas répondu (" + describeAIError(e).message + ") : réponse locale ci-dessus.";
+          }
         }
 
         if (!answerText) {
@@ -3982,9 +4594,9 @@
             '<strong>Note du greffier Octet</strong>' +
             '<button type="button" class="btn btn-sm audio-btn" id="btn-listen-octet-note">🔊 Écouter</button>' +
           '</div>' +
-          '<div style="white-space:pre-wrap;">' + escapeHtml(answerText) + '</div>';
+          '<div class="ai-response-body md-body">' + renderMarkdownToHtml(answerText + octetFailNote) + '</div>';
         document.getElementById("btn-listen-octet-note").addEventListener("click", function () {
-          toggleAudioPlayback(this, answerText);
+          toggleAudioPlayback(this, stripMarkdownForCleanText(answerText));
         });
         box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
@@ -4116,7 +4728,7 @@
           '<div class="suite-row">' +
             '<div>' +
               '<strong>' + new Date(s.createdAt).toLocaleString("fr-FR") + ' · ' + escapeHtml(s.mode) + '</strong>' +
-              '<div class="codex-muted" style="font-size:13px;">Consensus : ' + s.consensusScore + ' % · ' + s.entries.length + ' prise(s) de parole</div>' +
+              '<div class="codex-muted" style="font-size:13px;">' + escapeHtml(hasNumericConsensus(s) ? "Consensus : " + s.consensusScore + " %" : getConsensusLabel(s)) + ' · ' + s.entries.length + ' prise(s) de parole</div>' +
             '</div>' +
             '<button type="button" class="btn btn-sm" data-open-session="' + s.id + '">' + (s.id === p.activeSessionId ? "Affichée ✓" : "Ouvrir") + '</button>' +
           '</div>'
@@ -4590,6 +5202,20 @@
         computeConsensusScore,
         getConsensusVerdict,
         classifyQuadrant,
+        renderMarkdownToHtml,
+        renderInlineMarkdown,
+        normalizeActions,
+        ensureActionDensity,
+        getRealResponderCount,
+        isConsensusPossible,
+        getConsensusLabel,
+        getSectionTitles,
+        getTransparencyText,
+        describeAIError,
+        runLiveCouncilSession,
+        retryFailedAIs,
+        getAIs: () => AI_CATALOG,
+        getState: () => state,
         generateOctetExplorerCode,
         validateExplorerOrInviteCode,
         buildLocalMethodologyAnalysis,
