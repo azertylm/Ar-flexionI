@@ -183,6 +183,23 @@
       font-size: calc(14.5px * var(--font-scale));
     }
 
+    .key-link {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 0;
+      min-height: 24px;
+      font-size: calc(13.5px * var(--font-scale));
+      font-weight: 600;
+      color: #5c3a14;
+      text-decoration: none;
+    }
+    .key-link:hover,
+    .key-link:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    html.dark .key-link { color: #f0c78f; }
+
     /* Séparateur ornemental sépia */
     .codex-divider {
       display: flex;
@@ -1502,6 +1519,7 @@
           <label class="field-label" for="key-openrouter">Clé OpenRouter (Recommandé : une seule clé débloque les 7 IA !)</label>
           <input type="password" id="key-openrouter" class="input" placeholder="sk-or-v1-..." autocomplete="off" />
           <small class="codex-muted">Permet d'interroger Mistral, Claude, Gemini, ChatGPT, DeepSeek, Grok et Llama/Qwen avec un seul compte.</small>
+          <a class="key-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">Obtenir / gérer ma clé sur OpenRouter ↗</a>
         </div>
 
         <details class="codex-details">
